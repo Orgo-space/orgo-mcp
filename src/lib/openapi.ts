@@ -158,7 +158,9 @@ export class OpenApiIndex {
           e.summary.toLowerCase().includes(q) ||
           e.operationId.toLowerCase().includes(q) ||
           e.tag.toLowerCase().includes(q) ||
-          e.description.toLowerCase().includes(q),
+          // The index keeps a 600-character description for display; search the whole one, where
+          // e.g. a workspace-settings module lists every setting it holds.
+          (this.byPathMethod.get(pathMethodKey(e.method, e.path))?.description ?? e.description).toLowerCase().includes(q),
       );
     }
     return pool.slice(0, limit);

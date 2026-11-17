@@ -7868,5 +7868,855 @@
     "description": "Retrieves details of a single workflow execution including trigger event, conditions evaluated, actions performed, and execution status. Requires tenant admin permission and same-tenant access.",
     "hasBody": false,
     "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsList",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings",
+    "tag": "WorkspaceSettings",
+    "summary": "List every workspace settings module",
+    "description": "Every module with what it covers and its current values (stored over the defaults). Read it to find the module that holds the setting the person means, then GET /api/v1/workspace-settings/{module} for what each setting does, its allowed values and side effects. Searching the endpoints for a word also finds the module whose settings mention it.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsAdhesionGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/adhesion",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Adhesion settings",
+    "description": "Formal membership applications: the application form, review steps, identity verification, signature and the decision.\n\nDry-run and confirm with the person before changing: adhesion.isActive, adhesion.isMandatory.\n\nSettings:\n- isActive: Turns on formal membership applications (adhesions) that members submit and admins review.\n- successDefaultUserTypeId: User type given automatically when an application is approved. Members who already hold it are treated as having completed the application. Empty assigns none.\n- adminEmailAddress: Email address that receives application notifications and is u…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsAdhesionUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/adhesion",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Adhesion settings",
+    "description": "Formal membership applications: the application form, review steps, identity verification, signature and the decision.\n\nDry-run and confirm with the person before changing: adhesion.isActive, adhesion.isMandatory.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsAnalyticsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/analytics",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Analytics settings",
+    "description": "The analytics pages and who may see each tab: membership, geography, leaderboards, platform, finance, communication.\n\nDry-run and confirm with the person before changing: analytics.isActive.\n\nSettings:\n- isActive: Turns the Analytics pages on for the workspace. Off hides analytics from everyone.\n- hasQuery: Shows the Queries menu entry, where saved database reports are run. Visible to financial admins and to members who have been given a query.\n- isGranted: Minimum permission level needed to open the Analytics page at all. Each tab then also needs its own grant* level.\n- grantMembership: Perm…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsAnalyticsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/analytics",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Analytics settings",
+    "description": "The analytics pages and who may see each tab: membership, geography, leaderboards, platform, finance, communication.\n\nDry-run and confirm with the person before changing: analytics.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsApiGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/api",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the API settings",
+    "description": "Developer access: API tokens and OAuth apps for connecting other software to the workspace.\n\nSettings:\n- isActive: Shows the API Tokens and OAuth Apps pages in workspace settings, where admins create credentials for other software. Off only hides those pages; tokens already issued keep working.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsApiUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/api",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the API settings",
+    "description": "Developer access: API tokens and OAuth apps for connecting other software to the workspace.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsCompanyGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/company",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Companies settings",
+    "description": "Company (organisation member) profiles with shared memberships, company fees and a company directory.\n\nDry-run and confirm with the person before changing: company.isActive, company.feesEnabled.\n\nSettings:\n- isActive: Turns on the Companies module: members can create and manage companies with shared memberships.\n- feesEnabled: Lets companies pay membership fees for their members, who then inherit their membership status from the company and cannot pay individually. Needs membership fees on.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsCompanyUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/company",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Companies settings",
+    "description": "Company (organisation member) profiles with shared memberships, company fees and a company directory.\n\nDry-run and confirm with the person before changing: company.isActive, company.feesEnabled.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsContactFormGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/contactForm",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Contact form settings",
+    "description": "An embeddable contact form for the website and the inbox where its messages arrive.\n\nDry-run and confirm with the person before changing: contactForm.isActive.\n\nSettings:\n- isActive: Turns on the embeddable contact form and its inbox for communication admins. Off closes the admin screens and the public form answers as if it did not exist.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsContactFormUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/contactForm",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Contact form settings",
+    "description": "An embeddable contact form for the website and the inbox where its messages arrive.\n\nDry-run and confirm with the person before changing: contactForm.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsContactsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/contacts",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Contacts settings",
+    "description": "Contacts who are not members (donors, supporters, leads): the contact list, contact statuses and per-chapter contacts.\n\nSettings:\n- isActive: Turns on the Contacts module for people who are not members (donors, supporters, leads).\n- hasStatuses: Lets contacts carry a status (e.g. Active, Inactive, Pending) that admins define, with a status column and filter on the contact list.\n- perChapterContacts: Lets contacts be assigned to a local center and filtered by it, and gives local admins access to the contacts of their own local centers. Off, only organisation-level HR and financial admins see c…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsContactsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/contacts",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Contacts settings",
+    "description": "Contacts who are not members (donors, supporters, leads): the contact list, contact statuses and per-chapter contacts.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsCoursesGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/courses",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Courses settings",
+    "description": "Online courses for members, including onboarding courses new members must complete.\n\nDry-run and confirm with the person before changing: courses.isActive, courses.hasEnforcingOnboarding.\n\nSettings:\n- isActive: Turns on courses for members.\n- hasEnforcingOnboarding: Members (below organisation HR) are redirected to the onboarding courses until they complete them. Switched on automatically when an onboarding course is created.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsCoursesUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/courses",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Courses settings",
+    "description": "Online courses for members, including onboarding courses new members must complete.\n\nDry-run and confirm with the person before changing: courses.isActive, courses.hasEnforcingOnboarding.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsDiscussionsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/discussions",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Discussions settings",
+    "description": "Forum discussions and comments: who may post publicly, categories and profanity moderation.\n\nDry-run and confirm with the person before changing: discussions.isActive.\n\nSettings:\n- isActive: Turns the Discussions forum on for the workspace. Off hides discussions from members and admins.\n- whoCanPostPublic: Permission level needed to start a discussion visible to the whole organisation, rather than inside a group the member belongs to.\n- hasNamespaces: Lets admins organise discussions into categories (namespaces) that members pick when posting.\n- enableProfanityCheck: Holds discussions and com…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsDiscussionsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/discussions",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Discussions settings",
+    "description": "Forum discussions and comments: who may post publicly, categories and profanity moderation.\n\nDry-run and confirm with the person before changing: discussions.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsDriveGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/drive",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Drive settings",
+    "description": "File storage: the organisation drive, group drives, personal member drives and embedded media.\n\nDry-run and confirm with the person before changing: drive.isActive.\n\nSettings:\n- isActive: Turns the Drive (file storage) on for the workspace. Off hides the organisation, group and personal drives.\n- hasUserPersonalDrive: Gives every member a personal drive of their own; admins can also add files to it.\n- whoCanManagePersonal: Who may add, rename, move and delete files inside a personal drive. USER: the member and admins. HR_LOCAL: admins and HR only, the member can only view.\n- embeddedVideoBran…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsDriveUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/drive",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Drive settings",
+    "description": "File storage: the organisation drive, group drives, personal member drives and embedded media.\n\nDry-run and confirm with the person before changing: drive.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsEDocumentsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/eDocuments",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the E-documents settings",
+    "description": "Digital document templates (contracts, certificates, forms) that members sign, plus the membership card document.\n\nDry-run and confirm with the person before changing: eDocuments.isActive.\n\nSettings:\n- isActive: Turns on e-documents: admins create digital document templates (contracts, certificates, forms) for members to sign.\n- membershipCardContractId: Document template used as the membership card; its signed copies get a print status column in the documents list. Empty means no membership card document.\n- hasGroups: Lets admins assign document templates to specific groups.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsEDocumentsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/eDocuments",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the E-documents settings",
+    "description": "Digital document templates (contracts, certificates, forms) that members sign, plus the membership card document.\n\nDry-run and confirm with the person before changing: eDocuments.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsEventsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/events",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Events settings",
+    "description": "Events, trainings and meetings: creation, registration, tickets, reports and attendance.\n\nDry-run and confirm with the person before changing: events.isActive, events.hasTicketOnlinePayments.\n\nSettings:\n- isActive: Turns the Events module on for the whole workspace (events, trainings, meetings, attendance). Off hides events from members and admins.\n- hasEventReport: Adds a Report page to each event, where the organiser records a post-event summary.\n- hasAnnualReport: Lets an event report be marked for inclusion in the annual report, and shows the Annual report action on chapter pages.\n- whoCa…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsEventsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/events",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Events settings",
+    "description": "Events, trainings and meetings: creation, registration, tickets, reports and attendance.\n\nDry-run and confirm with the person before changing: events.isActive, events.hasTicketOnlinePayments.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFamilyUnitAccessGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/familyUnitAccess",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Family unit access settings",
+    "description": "Parents follow the troops and units their children are in, taking part in their events and discussions without becoming members.\n\nDry-run and confirm with the person before changing: familyUnitAccess.isActive.\n\nSettings:\n- isActive: Verified parents follow every troop or unit their children are actively in and can see and take part in its events and discussions, without becoming members of it.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFamilyUnitAccessUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/familyUnitAccess",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Family unit access settings",
+    "description": "Parents follow the troops and units their children are in, taking part in their events and discussions without becoming members.\n\nDry-run and confirm with the person before changing: familyUnitAccess.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFeesGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/fees",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Membership fees settings",
+    "description": "Membership fee collection: the fee product and default price, validity and grace periods, mandatory payment, local center fees, VAT and bank transfer options.\n\nDry-run and confirm with the person before changing: fees.isActive, fees.productUuid, fees.productId, fees.defaultProductPriceId, fees.hasLifeTime, fees.feeMaxDaysStillActive, fees.feeMaxMonthsStillActive, fees.fixedStartingDateFee, fees.donationsCountTowardsMembership, fees.isMandatory, fees.companyFeeIsMandatory, fees.autoDeactivateOnFeeExpiry, fees.hasVat, fees.hasRegistrationFee, fees.allowCoverProcessingFee, fees.attributeFeeReven…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFeesUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/fees",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Membership fees settings",
+    "description": "Membership fee collection: the fee product and default price, validity and grace periods, mandatory payment, local center fees, VAT and bank transfer options.\n\nDry-run and confirm with the person before changing: fees.isActive, fees.productUuid, fees.productId, fees.defaultProductPriceId, fees.hasLifeTime, fees.feeMaxDaysStillActive, fees.feeMaxMonthsStillActive, fees.fixedStartingDateFee, fees.donationsCountTowardsMembership, fees.isMandatory, fees.companyFeeIsMandatory, fees.autoDeactivateOnFeeExpiry, fees.hasVat, fees.hasRegistrationFee, fees.allowCoverProcessingFee, fees.attributeFeeReven…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFormBuilderGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/formBuilder",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Forms settings",
+    "description": "Custom forms for surveys, registrations and data collection.\n\nDry-run and confirm with the person before changing: formBuilder.isActive.\n\nSettings:\n- isActive: Turns the Forms module on: communication and event admins can build custom forms for surveys, registrations and data collection.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsFormBuilderUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/formBuilder",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Forms settings",
+    "description": "Custom forms for surveys, registrations and data collection.\n\nDry-run and confirm with the person before changing: formBuilder.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGamificationGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/gamification",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Gamification settings",
+    "description": "Badges, points and tiers that reward member activity.\n\nSettings:\n- isActive: Turns gamification on: badges, points and rewards for member activity. Off stops new points being awarded.\n- hasType: Lets badges be grouped into categories (badge types), shown on member badge lists.\n- hasTiers: Turns on points and the tiers or levels members reach with them. Off: no points are awarded for purchases, events, posts, reactions or referrals.\n- hasEventBadge: Lets an event award a specific badge to members who attend it.\n- hasBadgeSteps: Lets a badge carry an ordered checklist of steps, with each member…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGamificationUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/gamification",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Gamification settings",
+    "description": "Badges, points and tiers that reward member activity.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGeneralGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/general",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the General settings",
+    "description": "Workspace-wide look and dashboard: the welcome message, the menu colour theme, the brand palette and the checkout button colour.\n\nDry-run and confirm with the person before changing: general.theme, general.brandPalette.\n\nSettings:\n- stickyWelcomeMessage: Keeps the dashboard welcome message pinned instead of letting members dismiss it. Currently no screen reads it.\n- showGeneralAndUserTypeMessage: On the dashboard, shows members both the general welcome message and the one for their member type. Off shows only the best match.\n- welcomeMessageImageUrl: Image URL shown on the dashboard welcome c…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGeneralUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/general",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the General settings",
+    "description": "Workspace-wide look and dashboard: the welcome message, the menu colour theme, the brand palette and the checkout button colour.\n\nDry-run and confirm with the person before changing: general.theme, general.brandPalette.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGroupGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/group",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Groups settings",
+    "description": "Groups and teams: who may create them, categories, role groups and organisational units.\n\nDry-run and confirm with the person before changing: group.isActive.\n\nSettings:\n- isActive: Turns the Groups module on for the workspace. Off hides groups from members and admins.\n- hasUnits: Enables organisational units: unit types, and roles tied to a unit (for example a troop or a department).\n- hasRoleGroups: Lets organisation admins create role groups, whose membership follows members' roles instead of manual joining.\n- whoCanCreate: Permission level needed to create a new group.\n- hasAllMembersGrou…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsGroupUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/group",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Groups settings",
+    "description": "Groups and teams: who may create them, categories, role groups and organisational units.\n\nDry-run and confirm with the person before changing: group.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsIdentityValidationGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/identityValidation",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Identity validation settings",
+    "description": "Identity document checks for members and for online payers, manual or automated, and identity reconfirmation for recurring payments.\n\nDry-run and confirm with the person before changing: identityValidation.isActive, identityValidation.onlinePayments, identityValidation.automatedIdentityValidation, identityValidation.cancelSubscriptionsWithoutIdentityReconfirmation.\n\nSettings:\n- isActive: Turns on identity document validation for the workspace.\n- hideAddressFields: Hides the address fields from the admin identity validation form.\n- users: Shown as requiring identity validation for all members.…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsIdentityValidationUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/identityValidation",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Identity validation settings",
+    "description": "Identity document checks for members and for online payers, manual or automated, and identity reconfirmation for recurring payments.\n\nDry-run and confirm with the person before changing: identityValidation.isActive, identityValidation.onlinePayments, identityValidation.automatedIdentityValidation, identityValidation.cancelSubscriptionsWithoutIdentityReconfirmation.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsIntegrationsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/integrations",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Integrations settings",
+    "description": "Third-party connections: social and identity-provider sign-in, tracking pixels and tags, HubSpot, n8n and the Orgo support chat.\n\nDry-run and confirm with the person before changing: integrations.hubspot, integrations.ssoLogin, integrations.ssoApple, integrations.ssoMicrosoft, integrations.ssoGoogle, integrations.ssoOidc.\n\nSettings:\n- isActive: Master switch for the tracking integrations: Google Analytics and Google Tag Manager only load while it is on.\n- hideSupportChat: Removes the Orgo support chat (the in-app messenger admins use to reach Orgo support) for every admin of the organisation.…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsIntegrationsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/integrations",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Integrations settings",
+    "description": "Third-party connections: social and identity-provider sign-in, tracking pixels and tags, HubSpot, n8n and the Orgo support chat.\n\nDry-run and confirm with the person before changing: integrations.hubspot, integrations.ssoLogin, integrations.ssoApple, integrations.ssoMicrosoft, integrations.ssoGoogle, integrations.ssoOidc.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsInvoicesGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/invoices",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Invoices settings",
+    "description": "Manual invoices issued by the organisation, invoice emails and bank-transfer payment against an invoice.\n\nDry-run and confirm with the person before changing: invoices.isActive.\n\nSettings:\n- isActive: Turns the Invoices module on: admins can issue invoices, use invoice templates and let members pay by bank transfer against an invoice.\n- productId: Manual invoice product that invoices are issued under. Filled automatically with the workspace's invoice product when the module is switched on; admins can pick another manual invoice product.\n- sendEmailAutomatically: Emails invoices automatically…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsInvoicesUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/invoices",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Invoices settings",
+    "description": "Manual invoices issued by the organisation, invoice emails and bank-transfer payment against an invoice.\n\nDry-run and confirm with the person before changing: invoices.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsLanguageGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/language",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Languages settings",
+    "description": "Which interface languages members can switch between, and the workspace default language.\n\nDry-run and confirm with the person before changing: language.default, language.isActive.\n\nSettings:\n- en: Offers English as an interface language members can switch to. Only used while multi-language is on.\n- cs: Offers Czech as an interface language members can switch to. Only used while multi-language is on.\n- es: Offers Spanish as an interface language members can switch to. Only used while multi-language is on.\n- et: Offers Estonian as an interface language members can switch to. Only used while mu…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsLanguageUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/language",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Languages settings",
+    "description": "Which interface languages members can switch between, and the workspace default language.\n\nDry-run and confirm with the person before changing: language.default, language.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsLocalCenterGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/localCenter",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Chapters settings",
+    "description": "Local chapters (local centers): regions, parent chapters, who sees what across chapters, chapter bank accounts and name display.\n\nDry-run and confirm with the person before changing: localCenter.isActive, localCenter.hasParent, localCenter.multiLocalCenterAccess, localCenter.placeMembersFromAnyChapter, localCenter.isolateLocalAccessFromParentLocal, localCenter.openAccess, localCenter.autoAssignByState.\n\nSettings:\n- isActive: Turns chapters (local centers) on for the workspace. Off hides chapters, chapter roles and chapter pages.\n- hasRegions: Lets chapters be grouped into regions, with a Regi…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsLocalCenterUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/localCenter",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Chapters settings",
+    "description": "Local chapters (local centers): regions, parent chapters, who sees what across chapters, chapter bank accounts and name display.\n\nDry-run and confirm with the person before changing: localCenter.isActive, localCenter.hasParent, localCenter.multiLocalCenterAccess, localCenter.placeMembersFromAnyChapter, localCenter.isolateLocalAccessFromParentLocal, localCenter.openAccess, localCenter.autoAssignByState.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `chang…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsMultiFactorAuthenticationGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/multiFactorAuthentication",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Two-factor sign-in settings",
+    "description": "Multi-factor authentication: a one-time email code on sign-in from an untrusted device.\n\nDry-run and confirm with the person before changing: multiFactorAuthentication.isActive.\n\nSettings:\n- isActive: Turns on two-factor sign-in. Organisation HR, financial and admin users must then confirm an emailed code on every untrusted device; other members can opt in from their profile.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsMultiFactorAuthenticationUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/multiFactorAuthentication",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Two-factor sign-in settings",
+    "description": "Multi-factor authentication: a one-time email code on sign-in from an untrusted device.\n\nDry-run and confirm with the person before changing: multiFactorAuthentication.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsNewsletterGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/newsletter",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Newsletter settings",
+    "description": "Newsletters and newsletter signup widgets, and how people are subscribed on public forms.\n\nDry-run and confirm with the person before changing: newsletter.isActive, newsletter.hasAutoSubscribe.\n\nSettings:\n- isActive: Turns the Newsletter module on: the newsletter menu entries for admins and subscription options for members. Off hides newsletters.\n- defaultNewsletterWidgetUuid: UUID of the newsletter signup widget used as the default one. Set automatically to the first widget created and moved on when it is deleted. Empty means none.\n- hasAutoSubscribe: US organisations only: people submitting…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsNewsletterUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/newsletter",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Newsletter settings",
+    "description": "Newsletters and newsletter signup widgets, and how people are subscribed on public forms.\n\nDry-run and confirm with the person before changing: newsletter.isActive, newsletter.hasAutoSubscribe.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsNotificationGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/notification",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Notification defaults settings",
+    "description": "The notification preferences a new member starts with (newsletter, push, and email per activity type). Members can change their own afterwards.\n\nSettings:\n- isActive: Module switch for notification defaults. Currently nothing reads it; the defaults apply whatever its value.\n- defaultNewsletter: Whether a new member starts subscribed to the newsletter.\n- defaultPush: Whether a new member starts with push notifications on.\n- defaultEmailComment: Whether a new member starts with email notifications for comments on. 1 = on (instant), 0 = off.\n- defaultEmailIssue: Whether a new member starts with…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsNotificationUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/notification",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Notification defaults settings",
+    "description": "The notification preferences a new member starts with (newsletter, push, and email per activity type). Members can change their own afterwards.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsOfficialGazetteGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/officialGazette",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Official gazette settings",
+    "description": "Official announcements and gazette publications.\n\nSettings:\n- isActive: Turns the Official Gazette (official announcements and publications) on for the workspace.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsOfficialGazetteUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/officialGazette",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Official gazette settings",
+    "description": "Official announcements and gazette publications.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsOnlinePaymentsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/onlinePayments",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Online payments settings",
+    "description": "Card payments through the connected Stripe account: membership fees online, event tickets, donations, local center payments, checkout fields and receipts.\n\nDry-run and confirm with the person before changing: onlinePayments.isActive, onlinePayments.isLocalActive, onlinePayments.donationProductUuid, onlinePayments.fees, onlinePayments.isPolitics, onlinePayments.maxUserAmountPerYear.\n\nSettings:\n- isActive: Turns online payments (Stripe) on for the workspace. Off stops members paying fees, tickets and donations by card.\n- eventTickets: Shown on the payments screen as event ticket sales. Currentl…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsOnlinePaymentsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/onlinePayments",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Online payments settings",
+    "description": "Card payments through the connected Stripe account: membership fees online, event tickets, donations, local center payments, checkout fields and receipts.\n\nDry-run and confirm with the person before changing: onlinePayments.isActive, onlinePayments.isLocalActive, onlinePayments.donationProductUuid, onlinePayments.fees, onlinePayments.isPolitics, onlinePayments.maxUserAmountPerYear.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) a…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsPermissionGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/permission",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Profile privacy defaults settings",
+    "description": "Which profile fields a new member shows to the community by default. Members can change their own afterwards.\n\nSettings:\n- isActive: Module switch for profile privacy defaults. Currently nothing reads it; the defaults apply whatever its value.\n- profilePrivacyDefaultName: Starting privacy of a new member's full name. false = visible to the community, true = admins only, null = the member must choose.\n- profilePrivacyDefaultEmail: Starting privacy of a new member's email. false = visible to the community, true = admins only, null = the member must choose.\n- profilePrivacyDefaultPhone: Starting…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsPermissionUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/permission",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Profile privacy defaults settings",
+    "description": "Which profile fields a new member shows to the community by default. Members can change their own afterwards.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsProfessionsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/professions",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Professions settings",
+    "description": "Professional information on member profiles: industry, job and expertise.\n\nDry-run and confirm with the person before changing: professions.isActive.\n\nSettings:\n- isActive: Turns professional information on member profiles on (industry, job, expertise).\n- hasIndustry: Lets members pick their industry, and adds an industry filter to the member list.\n- hasJob: Lets members enter their job.\n- hasExpertise: Lets members list their areas of expertise.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsProfessionsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/professions",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Professions settings",
+    "description": "Professional information on member profiles: industry, job and expertise.\n\nDry-run and confirm with the person before changing: professions.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsProjectManagementGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/projectManagement",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Projects settings",
+    "description": "Projects with tasks, boards and goals.\n\nSettings:\n- isActive: Turns Projects on: members can create projects with tasks, boards and goals.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsProjectManagementUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/projectManagement",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Projects settings",
+    "description": "Projects with tasks, boards and goals.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsRealtimeGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/realtime",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Live updates settings",
+    "description": "Live, without-refresh updates of discussions, feeds and votes.\n\nSettings:\n- isActive: Live updates of discussions, feeds and votes without refreshing the page. Off: members see new content only after reloading.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsRealtimeUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/realtime",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Live updates settings",
+    "description": "Live, without-refresh updates of discussions, feeds and votes.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsReferralGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/referral",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Referral settings",
+    "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSettings:\n- isActive: Turns on the referral programme: members vouch for new people by answering the referral questions. Needs the three referral questions to be filled in.\n- numberOfReferralsNeededForSignup: Number of member referrals (0 to 10) a new registrant needs before they can finish signing up; until then their account waits for referrals. 0 or empty means none needed.\n- question1: Legacy slot with no effect: the first referral question is stored in the…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsReferralUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/referral",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Referral settings",
+    "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsResignationGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/resignation",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Resignation settings",
+    "description": "Formal resignation requests that members submit and admins approve, ending membership.\n\nSettings:\n- isActive: Lets members submit formal resignation requests that admins approve or reject.\n- autoCloseAccountsThatResign: When a resignation is approved, the member's account is set to inactive automatically. Off lets the admin choose per request whether the member stays active.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsResignationUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/resignation",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Resignation settings",
+    "description": "Formal resignation requests that members submit and admins approve, ending membership.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsScoutPocGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/scoutPoc",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Scout portal settings",
+    "description": "Scouting member portal: a member's troops, household, trainings and the badge progress of the people they scout with.\n\nDry-run and confirm with the person before changing: scoutPoc.isActive.\n\nSettings:\n- isActive: Turns on the scouting member portal (/my-troops): members see their troops, household and trainings, and the badge progress of the people in their troops.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsScoutPocUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/scoutPoc",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Scout portal settings",
+    "description": "Scouting member portal: a member's troops, household, trainings and the badge progress of the people they scout with.\n\nDry-run and confirm with the person before changing: scoutPoc.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsStatusesGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/statuses",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Member statuses settings",
+    "description": "Optional extra member statuses admins can assign besides active and inactive, shown in member lists, filters and statistics.\n\nSettings:\n- isActive: Master switch for the optional member statuses. Currently stored only: each status below is shown or hidden by its own switch.\n- EXCLUDED: Offers the Excluded member status in profiles, member list filters and statistics.\n- UNREACHABLE: Offers the Unreachable member status in profiles, member list filters and statistics.\n- WAITING_LIST: Offers the Waiting list member status in profiles, member list filters and statistics.\n- SUSPENDED: Offers the S…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsStatusesUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/statuses",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Member statuses settings",
+    "description": "Optional extra member statuses admins can assign besides active and inactive, shown in member lists, filters and statistics.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsSupportGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/support",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Helpdesk settings",
+    "description": "Member support tickets handled by a support team.\n\nDry-run and confirm with the person before changing: support.isActive.\n\nSettings:\n- isActive: Turns the helpdesk on: members can open support tickets from their menu, handled by the support team.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsSupportUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/support",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Helpdesk settings",
+    "description": "Member support tickets handled by a support team.\n\nDry-run and confirm with the person before changing: support.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsSystemEmailsGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/systemEmails",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the System emails settings",
+    "description": "On/off switches for categories of automatic transactional emails. A per-email switch on the Emails page overrides its category; sign-in codes and security alerts cannot be switched off.\n\nDry-run and confirm with the person before changing: systemEmails.registration, systemEmails.membershipRenewalReminders, systemEmails.membershipPaymentFailed, systemEmails.identityValidation, systemEmails.ticketPaid, systemEmails.subscriptionNotifications, systemEmails.paymentConfirmation.\n\nSettings:\n- welcome: Sends the welcome email to new members.\n- registration: Sends the account confirmation email after…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsSystemEmailsUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/systemEmails",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the System emails settings",
+    "description": "On/off switches for categories of automatic transactional emails. A per-email switch on the Emails page overrides its category; sign-in codes and security alerts cannot be switched off.\n\nDry-run and confirm with the person before changing: systemEmails.registration, systemEmails.membershipRenewalReminders, systemEmails.membershipPaymentFailed, systemEmails.identityValidation, systemEmails.ticketPaid, systemEmails.subscriptionNotifications, systemEmails.paymentConfirmation.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a val…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsTerminologyGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/terminology",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Terminology settings",
+    "description": "Renaming platform words (member, chapter, event...) to the organisation's own vocabulary.\n\nSettings:\n- isActive: Unlocks the Terminology page, where admins rename platform words such as member or chapter. Off closes the page, but renames already applied keep showing.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsTerminologyUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/terminology",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Terminology settings",
+    "description": "Renaming platform words (member, chapter, event...) to the organisation's own vocabulary.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsUsersGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/users",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Users settings",
+    "description": "Member profiles, registration, user types and roles, invitations, family links, profile visibility and account retention.\n\nDry-run and confirm with the person before changing: users.congressionalDistrictTagging, users.retentionMonths, users.passwordLoginByDefault.\n\nSettings:\n- isActive: Turns the Users module on. It is always on: the admin screen does not allow switching it off.\n- hasUserTypes: Lets admins categorise members by user type (member, volunteer, staff, etc.). Off hides user types from lists, filters, statistics and welcome messages.\n- hasRoles: Lets admins assign roles and respons…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsUsersUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/users",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Users settings",
+    "description": "Member profiles, registration, user types and roles, invitations, family links, profile visibility and account retention.\n\nDry-run and confirm with the person before changing: users.congressionalDistrictTagging, users.retentionMonths, users.passwordLoginByDefault.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsVotingGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/voting",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Voting settings",
+    "description": "Votes and polls.\n\nDry-run and confirm with the person before changing: voting.isActive.\n\nSettings:\n- isActive: Turns votes and polls on for the workspace. Off hides voting from members and admins.\n- inGroupSidebarMenu: Meant to show voting in the group sidebar menu. Currently nothing reads it.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsVotingUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/voting",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Voting settings",
+    "description": "Votes and polls.\n\nDry-run and confirm with the person before changing: voting.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsWaitlistGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/waitlist",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Waitlist settings",
+    "description": "Registration waitlist: new registrants wait for a place in their local center, ordered by priority rules, with places released by capacity and volunteers.\n\nDry-run and confirm with the person before changing: waitlist.isActive.\n\nSettings:\n- isActive: Turns on the registration waitlist: when a local center has no free place for the registrant's user type, new registrations go on a waitlist instead of becoming members straight away.\n- allowSelfRemoval: Shown on the waitlist screen as letting people remove themselves from the waitlist. Currently stored only; nothing reads it.\n- notifyAdminsOnNew…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsWaitlistUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/waitlist",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Waitlist settings",
+    "description": "Registration waitlist: new registrants wait for a place in their local center, ordered by priority rules, with places released by capacity and volunteers.\n\nDry-run and confirm with the person before changing: waitlist.isActive.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsWebsiteGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-settings/website",
+    "tag": "WorkspaceSettings",
+    "summary": "Read the Website builder settings",
+    "description": "Access to the public website builder (pages, menus, design). Publishing the site is separate.\n\nSettings:\n- isActive: Gives admins access to the public website builder. Off closes the builder but does not unpublish a site that is already live.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceSettingsWebsiteUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-settings/website",
+    "tag": "WorkspaceSettings",
+    "summary": "Change the Website builder settings",
+    "description": "Access to the public website builder (pages, menus, design). Publishing the site is separate.\n\nSend only the settings to change; objects merge key by key, a list or a value replaces what was there, and null is a value (it does not delete). Returns the module after the change with `changes` (key, from, to) and `effects`.",
+    "hasBody": true,
+    "deprecated": false
   }
 ]
