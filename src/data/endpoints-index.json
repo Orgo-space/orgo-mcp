@@ -3750,6 +3750,36 @@
     "deprecated": false
   },
   {
+    "operationId": "newsletterReach",
+    "method": "GET",
+    "path": "/api/v1/newsletter-reach",
+    "tag": "Newsletter",
+    "summary": "Which chapters you may send to",
+    "description": "unrestricted: you may send to the whole workspace. Otherwise a newsletter must name one of these chapters as its localCenter, and its audience is kept to it.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletterSenderOptions",
+    "method": "GET",
+    "path": "/api/v1/newsletter-sender-options",
+    "tag": "Newsletter",
+    "summary": "From addresses a newsletter may use",
+    "description": "A newsletter's fromEmail must be defaultFrom or an address on one of the verified domains; leave it empty for the default.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletterRecipientsCount",
+    "method": "GET",
+    "path": "/api/v1/newsletter/recipients/{type}/{id}",
+    "tag": "Newsletter",
+    "summary": "Count who an audience would reach",
+    "description": "How many people a newsletter to this audience would go to, before saving it. A newsletter has one audience: the saved newsletter's own `recipients` is what the send must confirm (PATCH /api/v1/newsletters/{uuid}/send). Marketing newsletters (isInformational false) only reach people subscribed to newsletters; pass informational=true for an informational one, which reaches everyone in the audience.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "api_newsletters_get_collection",
     "method": "GET",
     "path": "/api/v1/newsletters",
@@ -3874,8 +3904,8 @@
     "method": "PATCH",
     "path": "/api/v1/newsletters/{uuid}/schedule",
     "tag": "Newsletter",
-    "summary": "Updates the Newsletter resource.",
-    "description": "Updates the Newsletter resource.",
+    "summary": "Reschedule or unschedule a scheduled newsletter",
+    "description": "Only while the newsletter is Scheduled. `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) moves it; `scheduledAt: null` cancels the schedule and returns it to Draft.",
     "hasBody": true,
     "deprecated": false
   },
@@ -3883,6 +3913,26 @@
     "operationId": "newsletter_send",
     "method": "PATCH",
     "path": "/api/v1/newsletters/{uuid}/send",
+    "tag": "Newsletter",
+    "summary": "Send or schedule a newsletter",
+    "description": "`{\"is_preview\": true}` sends a test to the caller only: do that first and let the person check it. Sending cannot be undone: `{\"expectedRecipients\": N}` sends now, where N is the recipient count you showed the person (GET the newsletter for `recipients`) and they agreed to; when the audience has changed since, the answer is 409 with the current count, to show them before trying again. With `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) and `expectedRecipients` it schedules instead; `timezone` is the IANA zone it was picked in (default: the tenant's). 400 once the newsletter…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_stats_export",
+    "method": "GET",
+    "path": "/api/v1/newsletters/{uuid}/stats-export",
+    "tag": "Newsletter",
+    "summary": "Export newsletter recipient statistics",
+    "description": "Returns {\"url\": ...}, a download link (valid 15 minutes) to a CSV file with one row per recipient. Columns: Name, Email, then one per action (Delivered, Opened, Clicked, Bounced, Complained, Unsubscribed, Rejected, Failed), each \"Yes\" if the recipient has that action recorded, else empty.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_stop",
+    "method": "PATCH",
+    "path": "/api/v1/newsletters/{uuid}/stop",
     "tag": "Newsletter",
     "summary": "Updates the Newsletter resource.",
     "description": "Updates the Newsletter resource.",
@@ -6445,7 +6495,7 @@
     "path": "/api/v1/user_lists",
     "tag": "UserList",
     "summary": "List user lists",
-    "description": "Returns all user lists for the current tenant. User lists can be static (manually curated) or dynamic (criteria-based). Requires HR_TENANT or COMMUNICATION_TENANT permission.",
+    "description": "Returns the user lists the caller may use: every list for tenant-level managers; for chapter communications managers, the lists of the chapters they reach (their chapters and all sub-chapters) plus the organisation-wide lists, read-only (canEdit false). User lists can be static (manually curated) or dynamic (criteria-based). Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6455,7 +6505,7 @@
     "path": "/api/v1/user_lists",
     "tag": "UserList",
     "summary": "Create a user list",
-    "description": "Creates a new user list. Tenant and owner are set server-side from the authenticated user. Lists can be static (members added manually via user list links) or dynamic (members computed from criteria and scope). Requires HR_TENANT or COMMUNICATION_TENANT permission.",
+    "description": "Creates a new user list. Tenant and owner are set server-side from the authenticated user. Lists can be static (members added manually via user list links) or dynamic (members computed from criteria and scope). Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.\n\nAn automatic list (type \"dynamic\") is a scope plus criteria, recomputed whenever it is read or sent to:\nscope \"members_only\", \"contacts_only\" or \"members_and_contacts\", and criteria, a list of\n{\"property\": ..., \"operator\": ..., \"value\": ...} th…",
     "hasBody": true,
     "deprecated": false
   },
@@ -6465,7 +6515,7 @@
     "path": "/api/v1/user_lists/{id}",
     "tag": "UserList",
     "summary": "Delete a user list",
-    "description": "Deletes a user list and all its member links. Requires HR_TENANT or COMMUNICATION_TENANT permission.",
+    "description": "Deletes a user list and all its member links. Newsletters that used the list are kept, with their history and statistics, and lose the link to it. Returns 409 if a scheduled or sending newsletter still targets the list. Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6475,7 +6525,7 @@
     "path": "/api/v1/user_lists/{id}",
     "tag": "UserList",
     "summary": "Get a user list",
-    "description": "Retrieves a single user list by its identifier, including its type, criteria, and scope configuration. Requires HR_TENANT or COMMUNICATION_TENANT permission.",
+    "description": "Retrieves a single user list by its identifier, including its type, criteria, and scope configuration. Chapter communications managers also read organisation-wide lists (canEdit false). Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6485,7 +6535,17 @@
     "path": "/api/v1/user_lists/{id}",
     "tag": "UserList",
     "summary": "Update a user list",
-    "description": "Updates user list properties such as name, criteria, and scope. Requires HR_TENANT or COMMUNICATION_TENANT permission.",
+    "description": "Updates user list properties such as name, criteria, and scope. Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.\n\nAn automatic list (type \"dynamic\") is a scope plus criteria, recomputed whenever it is read or sent to:\nscope \"members_only\", \"contacts_only\" or \"members_and_contacts\", and criteria, a list of\n{\"property\": ..., \"operator\": ..., \"value\": ...} that must ALL match. memberStatus (default ACTIVE) filters\nmembers by account status; localCenter + includeSubCenters keeps the list to a chapter. A…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "userListMembersChange",
+    "method": "POST",
+    "path": "/api/v1/user_lists/{id}/members",
+    "tag": "UserList",
+    "summary": "Add or remove people of a static list",
+    "description": "Up to 500 people per call: {\"add\": {\"userIds\": [..], \"contactIds\": [..]}, \"remove\": {\"userIds\": [..], \"contactIds\": [..]}}. Adding someone already in the list is not an error. Automatic lists are defined by their criteria and refuse this. Requires the right to manage the list, as POST /api/v1/user_list_links.",
     "hasBody": true,
     "deprecated": false
   },
@@ -6496,6 +6556,16 @@
     "tag": "UserList",
     "summary": "Get members from a user list",
     "description": "Returns the members of a user list. The type parameter controls filtering: omit for subscribed only, \"all\" for all members, \"not-subscribed\" for non-subscribed. For dynamic lists, members are computed from criteria and scope (members only, contacts only, or both). For static lists, returns user list links with user and contact data.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "get_user_list_usage",
+    "method": "GET",
+    "path": "/api/v1/user_lists/{id}/usage",
+    "tag": "UserList",
+    "summary": "Get what uses a user list",
+    "description": "Counts the newsletters that target this list, grouped by status, and names the scheduled or sending ones that block deletion. Used by the delete confirmation dialog. Requires HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6515,7 +6585,7 @@
     "path": "/api/v1/user_list_links",
     "tag": "UserListLink",
     "summary": "Create a user list link",
-    "description": "Adds a user or contact to a static user list by creating a link record. The link must reference either a user or a contact. Requires ADMIN_TENANT permission.",
+    "description": "Adds a user or contact to a static user list by creating a link record. The link must reference either a user or a contact. Idempotent: adding a member who is already linked returns the existing link. A member or contact outside the scope of the list (its chapter, plus sub-chapters when includeSubCenters is set) or outside the reach of the caller is rejected with 422. Requires the right to manage the list: HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": true,
     "deprecated": false
   },
@@ -6525,7 +6595,7 @@
     "path": "/api/v1/user_list_links/{id}",
     "tag": "UserListLink",
     "summary": "Delete a user list link",
-    "description": "Removes a user or contact from a static user list by deleting the link record. Requires ADMIN_TENANT permission.",
+    "description": "Removes a user or contact from a static user list by deleting the link record. Requires the right to manage the list: HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6535,7 +6605,7 @@
     "path": "/api/v1/user_list_links/{id}",
     "tag": "UserListLink",
     "summary": "Get a user list link",
-    "description": "Retrieves a single user list link by its identifier, showing the associated user list and linked user or contact. Requires ADMIN_TENANT permission.",
+    "description": "Retrieves a single user list link by its identifier, showing the associated user list and linked user or contact. Requires the right to manage the list: HR_TENANT or COMMUNICATION_TENANT, or COMMUNICATION_LOCAL (or ADMIN_LOCAL) on a chapter whose reach contains the chapter of the list.",
     "hasBody": false,
     "deprecated": false
   },
