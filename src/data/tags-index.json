@@ -490,5 +490,13 @@
   {
     "name": "WorkspaceSettings",
     "description": "The workspace's module settings: which modules are on (events, fees, groups, voting...) and how\neach behaves - who may post, which emails go out, how membership fees run. The same switches\nan admin sees under Settings > Modules.\n\nRead first, then change only what the person asked for:\n\n  GET   /api/v1/workspace-settings            every module: what it is and its current values\n  GET   /api/v1/workspace-settings/{module}   one module, with what each setting does, its type,\n                                             allowed values, default and side effects\n  PATCH /api/v1/workspace-settings/{module}   send only the settings that change; the rest are\n                                             left as they are\n\nA setting marked `confirm` reaches money, members' data or how people sign in: send the PATCH\nwith ?dryRun=true first, tell the person what will change (the response lists the changes and\ntheir side effects), and apply only when they agree. A dry run saves nothing.\n\nSettings marked tier `staff` are switched by Orgo and refused here; tier `system` settings are\nwritten by the platform itself. Every change is recorded in the workspace's activity log under\nthe admin's name. Requires a workspace administrator."
+  },
+  {
+    "name": "UserTypeRegistrationForm",
+    "description": "Resource 'UserTypeRegistrationForm' operations."
+  },
+  {
+    "name": "WorkspaceForms",
+    "description": "The workspace's own forms: the sign-up form (register), the member profile form (profile), the\nmembership application form (adhesion) and the referral questions (referral). The same forms an\nadmin builds under Settings > Forms.\n\n  GET   /api/v1/workspace-forms          every form with its fields in order\n  GET   /api/v1/workspace-forms/{form}   one form, plus the standard and custom fields that can be added\n  PATCH /api/v1/workspace-forms/{form}   `fields`: the whole new list in display order (read it, change\n                                         it, send it back); `texts`: only the texts that change\n\nA field is {\"key\": \"phoneNumber\", \"mandatory\": true} for a built-in field, or {\"customFieldId\": 12,\n\"mandatory\": false} for a custom field (create one first with POST /api/v1/custom_fields,\ndiscriminator profile). On the profile form a custom field can be \"immutable\": members fill it in\nonce. Send ?dryRun=true to see the result without saving. Each user type can have its own sign-up\nform instead of the workspace's: /api/v1/user_type_registration_forms. Every change is recorded in\nthe workspace's activity log. Requires a workspace administrator."
   }
 ]

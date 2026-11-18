@@ -134616,66 +134616,6 @@
                       }
                     }
                   ]
-                },
-                "example": {
-                  "hydra:totalItems": 5000,
-                  "hydra:search": {
-                    "@type": "string",
-                    "hydra:template": "string",
-                    "hydra:variableRepresentation": "string",
-                    "hydra:mapping": [
-                      {
-                        "@type": "string",
-                        "variable": "string",
-                        "property": "string",
-                        "required": true
-                      }
-                    ]
-                  },
-                  "hydra:view": {
-                    "@id": "string",
-                    "@type": "string",
-                    "hydra:first": "string",
-                    "hydra:last": "string",
-                    "hydra:previous": "string",
-                    "hydra:next": "string"
-                  },
-                  "hydra:member": [
-                    {
-                      "@context": "string",
-                      "@id": "string",
-                      "@type": "string",
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": {
-                        "@context": "string",
-                        "@id": "string",
-                        "@type": "string",
-                        "id": 42,
-                        "name": "Boston Chapter",
-                        "namePlural": "Boston Chapter",
-                        "discriminator": "string",
-                        "isLocal": true
-                      },
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true,
-                      "slug": "annual-general-meeting-2026"
-                    }
-                  ]
                 }
               },
               "application/json": {
@@ -134684,39 +134624,7 @@
                   "items": {
                     "$ref": "#/components/schemas/Role-role_read"
                   }
-                },
-                "example": [
-                  {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "discriminator": "string",
-                      "isLocal": true,
-                      "parentUnitType": "/api/v1/unit_types/1",
-                      "hasUserType": true
-                    },
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true,
-                    "slug": "annual-general-meeting-2026"
-                  }
-                ]
+                }
               },
               "multipart/form-data": {
                 "schema": {
@@ -134724,39 +134632,7 @@
                   "items": {
                     "$ref": "#/components/schemas/Role.multipart-role_read"
                   }
-                },
-                "example": [
-                  {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "discriminator": "string",
-                      "isLocal": true,
-                      "parentUnitType": "/api/v1/unit_types/1",
-                      "hasUserType": true
-                    },
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true,
-                    "slug": "annual-general-meeting-2026"
-                  }
-                ]
+                }
               }
             }
           }
@@ -134788,18 +134664,6 @@
               "default": 1000,
               "minimum": 0,
               "maximum": 100
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "pagination",
-            "in": "query",
-            "description": "Enable or disable pagination",
-            "required": false,
-            "deprecated": false,
-            "schema": {
-              "type": "boolean"
             },
             "style": "form",
             "explode": true
@@ -134979,110 +134843,16 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.jsonld-role_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.multipart-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               }
             },
@@ -135090,19 +134860,70 @@
           },
           "400": {
             "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "422": {
             "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
             "links": {}
           }
         },
         "summary": "Create a role",
-        "description": "Creates a new role within the tenant. Roles define positions within the organizational structure and can be assigned to users within units. Restricted to tenant administrators.",
+        "description": "Creates a new role within the tenant. Roles define positions within the organizational structure and can be assigned to users within units. Restricted to tenant administrators. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
         "parameters": [],
         "requestBody": {
           "description": "The new Role resource",
@@ -135110,79 +134931,16 @@
             "application/ld+json": {
               "schema": {
                 "$ref": "#/components/schemas/Role-role_write"
-              },
-              "example": {
-                "name": "Boston Chapter",
-                "namePlural": "Boston Chapter",
-                "unitType": "/api/v1/unit_types/1",
-                "position": 42,
-                "isUserType": true,
-                "options": [
-                  "string"
-                ],
-                "isLocalCenter": true,
-                "isLocalCenterParent": true,
-                "isNational": true,
-                "permissions": [
-                  "string"
-                ],
-                "chartName": "Boston Chapter",
-                "isNotEligibleForFee": true,
-                "isParent": true,
-                "isVolunteer": true,
-                "slug": "annual-general-meeting-2026"
               }
             },
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Role-role_write"
-              },
-              "example": {
-                "name": "Boston Chapter",
-                "namePlural": "Boston Chapter",
-                "unitType": "/api/v1/unit_types/1",
-                "position": 42,
-                "isUserType": true,
-                "options": [
-                  "string"
-                ],
-                "isLocalCenter": true,
-                "isLocalCenterParent": true,
-                "isNational": true,
-                "permissions": [
-                  "string"
-                ],
-                "chartName": "Boston Chapter",
-                "isNotEligibleForFee": true,
-                "isParent": true,
-                "isVolunteer": true,
-                "slug": "annual-general-meeting-2026"
               }
             },
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Role-role_write"
-              },
-              "example": {
-                "name": "Boston Chapter",
-                "namePlural": "Boston Chapter",
-                "unitType": "/api/v1/unit_types/1",
-                "position": 42,
-                "isUserType": true,
-                "options": [
-                  "string"
-                ],
-                "isLocalCenter": true,
-                "isLocalCenterParent": true,
-                "isNational": true,
-                "permissions": [
-                  "string"
-                ],
-                "chartName": "Boston Chapter",
-                "isNotEligibleForFee": true,
-                "isParent": true,
-                "isVolunteer": true,
-                "slug": "annual-general-meeting-2026"
               }
             }
           },
@@ -135203,120 +134961,60 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.jsonld-role_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.multipart-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               }
             }
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           }
         },
@@ -135348,10 +135046,44 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           }
         },
@@ -135384,110 +135116,16 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.jsonld-role_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Role-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/Role.multipart-role_read"
-                },
-                "example": {
-                  "id": 42,
-                  "name": "Boston Chapter",
-                  "namePlural": "Boston Chapter",
-                  "unitType": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "discriminator": "string",
-                    "isLocal": true,
-                    "parentUnitType": "/api/v1/unit_types/1",
-                    "hasUserType": true
-                  },
-                  "position": 42,
-                  "isUserType": true,
-                  "options": [
-                    "string"
-                  ],
-                  "isLocalCenter": true,
-                  "isLocalCenterParent": true,
-                  "isNational": true,
-                  "permissions": [
-                    "string"
-                  ],
-                  "chartName": "Boston Chapter",
-                  "isNotEligibleForFee": true,
-                  "isParent": true,
-                  "isVolunteer": true,
-                  "slug": "annual-general-meeting-2026"
                 }
               }
             },
@@ -135495,23 +135133,91 @@
           },
           "400": {
             "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "422": {
             "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
             "links": {}
           }
         },
         "summary": "Update a role",
-        "description": "Updates role properties such as name and permissions. Automatically recalculates permissions for users assigned to this role (up to 300 users inline; larger sets require async processing). Restricted to tenant administrators.",
+        "description": "Updates role properties such as name and permissions. Automatically recalculates permissions for users assigned to this role (up to 300 users inline; larger sets require async processing). Restricted to tenant administrators. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
         "parameters": [
           {
             "name": "id",
@@ -135532,27 +135238,6 @@
             "application/merge-patch+json": {
               "schema": {
                 "$ref": "#/components/schemas/Role-role_write.jsonMergePatch"
-              },
-              "example": {
-                "name": "Boston Chapter",
-                "namePlural": "Boston Chapter",
-                "unitType": "/api/v1/unit_types/1",
-                "position": 42,
-                "isUserType": true,
-                "options": [
-                  "string"
-                ],
-                "isLocalCenter": true,
-                "isLocalCenterParent": true,
-                "isNational": true,
-                "permissions": [
-                  "string"
-                ],
-                "chartName": "Boston Chapter",
-                "isNotEligibleForFee": true,
-                "isParent": true,
-                "isVolunteer": true,
-                "slug": "annual-general-meeting-2026"
               }
             }
           },
@@ -180297,65 +179982,6 @@
                       }
                     }
                   ]
-                },
-                "example": {
-                  "hydra:totalItems": 5000,
-                  "hydra:search": {
-                    "@type": "string",
-                    "hydra:template": "string",
-                    "hydra:variableRepresentation": "string",
-                    "hydra:mapping": [
-                      {
-                        "@type": "string",
-                        "variable": "string",
-                        "property": "string",
-                        "required": true
-                      }
-                    ]
-                  },
-                  "hydra:view": {
-                    "@id": "string",
-                    "@type": "string",
-                    "hydra:first": "string",
-                    "hydra:last": "string",
-                    "hydra:previous": "string",
-                    "hydra:next": "string"
-                  },
-                  "hydra:member": [
-                    {
-                      "@context": "string",
-                      "@id": "string",
-                      "@type": "string",
-                      "id": 42,
-                      "role": {
-                        "@context": "string",
-                        "@id": "string",
-                        "@type": "string",
-                        "id": 42,
-                        "name": "Boston Chapter"
-                      },
-                      "user": {
-                        "@context": "string",
-                        "@id": "string",
-                        "@type": "string",
-                        "id": 42,
-                        "firstName": "James",
-                        "lastName": "Patterson",
-                        "fullName": "James Patterson",
-                        "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                        "validFeeDate": "2026-01-15T10:30:00+00:00"
-                      },
-                      "unit": {
-                        "@context": "string",
-                        "@id": "string",
-                        "@type": "string",
-                        "id": 42,
-                        "name": "Boston Chapter"
-                      },
-                      "dateCreated": "2026-01-15T10:30:00+00:00",
-                      "isAdmin": true
-                    }
-                  ]
                 }
               },
               "application/json": {
@@ -180364,30 +179990,7 @@
                   "items": {
                     "$ref": "#/components/schemas/UserRole-userRole_collection"
                   }
-                },
-                "example": [
-                  {
-                    "id": 42,
-                    "role": {
-                      "id": 42,
-                      "name": "Boston Chapter"
-                    },
-                    "user": {
-                      "id": 42,
-                      "firstName": "James",
-                      "lastName": "Patterson",
-                      "fullName": "James Patterson",
-                      "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                      "validFeeDate": "2026-01-15T10:30:00+00:00"
-                    },
-                    "unit": {
-                      "id": 42,
-                      "name": "Boston Chapter"
-                    },
-                    "dateCreated": "2026-01-15T10:30:00+00:00",
-                    "isAdmin": true
-                  }
-                ]
+                }
               },
               "multipart/form-data": {
                 "schema": {
@@ -180395,36 +179998,13 @@
                   "items": {
                     "$ref": "#/components/schemas/UserRole.multipart-userRole_collection"
                   }
-                },
-                "example": [
-                  {
-                    "id": 42,
-                    "role": {
-                      "id": 42,
-                      "name": "Boston Chapter"
-                    },
-                    "user": {
-                      "id": 42,
-                      "firstName": "James",
-                      "lastName": "Patterson",
-                      "fullName": "James Patterson",
-                      "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                      "validFeeDate": "2026-01-15T10:30:00+00:00"
-                    },
-                    "unit": {
-                      "id": 42,
-                      "name": "Boston Chapter"
-                    },
-                    "dateCreated": "2026-01-15T10:30:00+00:00",
-                    "isAdmin": true
-                  }
-                ]
+                }
               }
             }
           }
         },
         "summary": "List user roles",
-        "description": "Returns a paginated list of user role assignments, ordered by end date descending. Paginated at 20 items per page.",
+        "description": "Returns a paginated list of user role assignments, ordered by end date descending. Default page size 20, up to 200 via itemsPerPage.",
         "parameters": [
           {
             "name": "page",
@@ -180449,19 +180029,7 @@
               "type": "integer",
               "default": 20,
               "minimum": 0,
-              "maximum": 100
-            },
-            "style": "form",
-            "explode": true
-          },
-          {
-            "name": "pagination",
-            "in": "query",
-            "description": "Enable or disable pagination",
-            "required": false,
-            "deprecated": false,
-            "schema": {
-              "type": "boolean"
+              "maximum": 200
             },
             "style": "form",
             "explode": true
@@ -180629,6 +180197,33 @@
             "explode": true
           },
           {
+            "name": "role.isLocalCenterParent",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "role.isLocalCenterParent[]",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
             "name": "user.status",
             "in": "query",
             "description": "",
@@ -180773,247 +180368,16 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.jsonld-userRole_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "role": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "@context": "string",
-                      "@id": "string",
-                      "@type": "string",
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.multipart-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               }
             },
@@ -181021,15 +180385,49 @@
           },
           "400": {
             "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "422": {
             "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
             "links": {}
           }
         },
         "summary": "Create a user role",
-        "description": "Assigns a user to a unit with a specific role. Permission checks vary by unit type: RoleGroup requires HR_TENANT or group admin, Group requires group admin, LocalCenter requires HR_LOCAL. Automatically creates a UserUnitRoleGroup record and a follow relationship for the user. Admin flag assignment requires group admin or HR_TENANT permission.",
+        "description": "Assigns a user to a unit with a specific role. Permission checks vary by unit type: RoleGroup requires HR_TENANT or group admin, Group requires group admin, LocalCenter requires HR_LOCAL. Automatically creates a UserUnitRoleGroup record and a follow relationship for the user. Admin flag assignment requires group admin or HR_TENANT permission. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
         "parameters": [],
         "requestBody": {
           "description": "The new UserRole resource",
@@ -181037,46 +180435,16 @@
             "application/ld+json": {
               "schema": {
                 "$ref": "#/components/schemas/UserRole"
-              },
-              "example": {
-                "role": "/api/v1/roles/1",
-                "user": "/api/v1/users/1",
-                "unit": "/api/v1/units/1",
-                "dateCreated": "2026-01-15T10:30:00+00:00",
-                "dateEnded": "2026-01-15T10:30:00+00:00",
-                "isAdmin": true,
-                "localCenterPermission": "string",
-                "import": "/api/v1/imports/1"
               }
             },
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UserRole"
-              },
-              "example": {
-                "role": "/api/v1/roles/1",
-                "user": "/api/v1/users/1",
-                "unit": "/api/v1/units/1",
-                "dateCreated": "2026-01-15T10:30:00+00:00",
-                "dateEnded": "2026-01-15T10:30:00+00:00",
-                "isAdmin": true,
-                "localCenterPermission": "string",
-                "import": "/api/v1/imports/1"
               }
             },
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/UserRole"
-              },
-              "example": {
-                "role": "/api/v1/roles/1",
-                "user": "/api/v1/users/1",
-                "unit": "/api/v1/units/1",
-                "dateCreated": "2026-01-15T10:30:00+00:00",
-                "dateEnded": "2026-01-15T10:30:00+00:00",
-                "isAdmin": true,
-                "localCenterPermission": "string",
-                "import": "/api/v1/imports/1"
               }
             }
           },
@@ -181097,253 +180465,39 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.jsonld-userRole_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "role": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "@context": "string",
-                      "@id": "string",
-                      "@type": "string",
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.multipart-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               }
             }
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           }
         },
@@ -181375,15 +180529,49 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           }
         },
         "summary": "Delete a user role",
-        "description": "Removes a user role assignment. Requires HR_LOCAL permission on the user local center (for unit or user-type roles) or HR_TENANT permission.",
+        "description": "Removes a user role assignment. Requires HR_LOCAL permission on the chapter of the role unit when the unit belongs to a chapter, otherwise on the user local center (for unit or user-type roles); HR_TENANT bypasses.",
         "parameters": [
           {
             "name": "id",
@@ -181411,247 +180599,16 @@
               "application/ld+json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.jsonld-userRole_read"
-                },
-                "example": {
-                  "@context": "string",
-                  "@id": "string",
-                  "@type": "string",
-                  "id": 42,
-                  "role": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "@context": "string",
-                    "@id": "string",
-                    "@type": "string",
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "@context": "string",
-                      "@id": "string",
-                      "@type": "string",
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               },
               "multipart/form-data": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRole.multipart-userRole_read"
-                },
-                "example": {
-                  "id": 42,
-                  "role": {
-                    "id": 42,
-                    "name": "Boston Chapter",
-                    "namePlural": "Boston Chapter",
-                    "unitType": "/api/v1/unit_types/1",
-                    "position": 42,
-                    "isUserType": true,
-                    "options": [
-                      "string"
-                    ],
-                    "isLocalCenter": true,
-                    "isLocalCenterParent": true,
-                    "isNational": true,
-                    "permissions": [
-                      "string"
-                    ],
-                    "chartName": "Boston Chapter",
-                    "isNotEligibleForFee": true,
-                    "isParent": true,
-                    "isVolunteer": true
-                  },
-                  "user": {
-                    "id": 42,
-                    "firstName": "James",
-                    "lastName": "Patterson",
-                    "email": "james.patterson@example.com",
-                    "status": "ACTIVE",
-                    "type": {
-                      "id": 42,
-                      "name": "Boston Chapter",
-                      "namePlural": "Boston Chapter",
-                      "unitType": "/api/v1/unit_types/1",
-                      "position": 42,
-                      "isUserType": true,
-                      "options": [
-                        "string"
-                      ],
-                      "isLocalCenter": true,
-                      "isLocalCenterParent": true,
-                      "isNational": true,
-                      "permissions": [
-                        "string"
-                      ],
-                      "chartName": "Boston Chapter",
-                      "isNotEligibleForFee": true,
-                      "isParent": true,
-                      "isVolunteer": true
-                    },
-                    "age": 34,
-                    "fullName": "James Patterson",
-                    "logo": "https://cdn.orgo.space/tenants/acme/logo.png",
-                    "phoneNumber": "+1 415 555 0142",
-                    "cardId": "string",
-                    "validFeeDate": "2026-01-15T10:30:00+00:00",
-                    "feeTenantProductPrice": "/api/v1/product_prices/1",
-                    "postalCode": "02108",
-                    "address": "123 Beacon Street",
-                    "professionOrganisation": "Civic Collective",
-                    "professionOrganisationWebsite": "https://civic-collective.example.com",
-                    "professionOrganisationRole": "Civic Collective",
-                    "companyIdentifier": "US-123456789",
-                    "companyName": "Civic Collective LLC",
-                    "companyAddress": "123 Beacon Street, Boston, MA 02108",
-                    "companyRegNo": "DE-HRB-12345"
-                  },
-                  "unit": "/api/v1/units/1",
-                  "dateCreated": "2026-01-15T10:30:00+00:00",
-                  "dateEnded": "2026-01-15T10:30:00+00:00",
-                  "isAdmin": true,
-                  "localCenterPermission": "string"
                 }
               }
             },
@@ -181659,23 +180616,91 @@
           },
           "400": {
             "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
             "links": {}
           },
           "422": {
             "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
             "links": {}
           }
         },
         "summary": "Update a user role",
-        "description": "Updates a user role assignment (e.g., change role, set end date, toggle admin flag). Requires HR_LOCAL permission on the user local center (for unit or user-type roles) or HR_TENANT permission.",
+        "description": "Updates a user role assignment (e.g., change role, set end date, toggle admin flag). Requires HR_LOCAL permission on the chapter of the role unit when the unit belongs to a chapter, otherwise on the user local center (for unit or user-type roles); HR_TENANT bypasses. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
         "parameters": [
           {
             "name": "id",
@@ -181696,16 +180721,6 @@
             "application/merge-patch+json": {
               "schema": {
                 "$ref": "#/components/schemas/UserRole.jsonMergePatch"
-              },
-              "example": {
-                "role": "/api/v1/roles/1",
-                "user": "/api/v1/users/1",
-                "unit": "/api/v1/units/1",
-                "dateCreated": "2026-01-15T10:30:00+00:00",
-                "dateEnded": "2026-01-15T10:30:00+00:00",
-                "isAdmin": true,
-                "localCenterPermission": "string",
-                "import": "/api/v1/imports/1"
               }
             }
           },
@@ -202570,7 +201585,7 @@
           }
         },
         "summary": "Read the Referral settings",
-        "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSettings:\n- isActive: Turns on the referral programme: members vouch for new people by answering the referral questions. Needs the three referral questions to be filled in.\n- numberOfReferralsNeededForSignup: Number of member referrals (0 to 10) a new registrant needs before they can finish signing up; until then their account waits for referrals. 0 or empty means none needed.\n- question1: Legacy slot with no effect: the first referral question is stored in the workspace form settings (settingForms.referral.question1), not here.\n- question2: Legacy slot with no effect: the second referral question is stored in the workspace form settings (settingForms.referral.question2), not here.\n- question3: Legacy slot with no effect: the third referral question is stored in the workspace form settings (settingForms.referral.question3), not here.",
+        "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSettings:\n- isActive: Turns on the referral programme: members vouch for new people by answering the three referral questions. Those questions are set on the Referral page of the Users module in the admin app, not through this API; switching on is refused while one is empty.\n- numberOfReferralsNeededForSignup: Number of member referrals (0 to 10) a new registrant needs before they can finish signing up; until then their account waits for referrals. 0 or empty means none needed.\n- question1: Legacy slot with no effect: the first referral question is stored in the workspace form settings (settingForms.referral.question1), not here.\n- question2: Legacy slot with no effect: the second referral question is stored in the workspace form settings (settingForms.referral.question2), not here.\n- question3: Legacy slot with no effect: the third referral question is stored in the workspace form settings (settingForms.referral.question3), not here.",
         "parameters": []
       },
       "patch": {
@@ -202621,7 +201636,7 @@
                 "properties": {
                   "isActive": {
                     "type": "boolean",
-                    "description": "Turns on the referral programme: members vouch for new people by answering the referral questions. Needs the three referral questions to be filled in.",
+                    "description": "Turns on the referral programme: members vouch for new people by answering the three referral questions. Those questions are set on the Referral page of the Users module in the admin app, not through this API; switching on is refused while one is empty.",
                     "default": false
                   },
                   "numberOfReferralsNeededForSignup": {
@@ -202650,21 +201665,24 @@
                       "string",
                       "null"
                     ],
-                    "description": "Legacy slot with no effect: the first referral question is stored in the workspace form settings (settingForms.referral.question1), not here."
+                    "description": "Legacy slot with no effect: the first referral question is stored in the workspace form settings (settingForms.referral.question1), not here. Written by the platform; read only.",
+                    "readOnly": true
                   },
                   "question2": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Legacy slot with no effect: the second referral question is stored in the workspace form settings (settingForms.referral.question2), not here."
+                    "description": "Legacy slot with no effect: the second referral question is stored in the workspace form settings (settingForms.referral.question2), not here. Written by the platform; read only.",
+                    "readOnly": true
                   },
                   "question3": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Legacy slot with no effect: the third referral question is stored in the workspace form settings (settingForms.referral.question3), not here."
+                    "description": "Legacy slot with no effect: the third referral question is stored in the workspace form settings (settingForms.referral.question3), not here. Written by the platform; read only.",
+                    "readOnly": true
                   }
                 }
               }
@@ -203946,6 +202964,1194 @@
                     "type": "boolean",
                     "description": "Gives admins access to the public website builder. Off closes the builder but does not unpublish a site that is already live. Switching it off closes the builder only; a live site stays published.",
                     "default": false
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/user_type_registration_forms": {
+      "get": {
+        "operationId": "api_user_type_registration_forms_get_collection",
+        "tags": [
+          "UserTypeRegistrationForm"
+        ],
+        "responses": {
+          "200": {
+            "description": "UserTypeRegistrationForm collection",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "type": "object",
+                  "description": "UserTypeRegistrationForm.jsonld-user_type_registration_form_read collection.",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "hydra:member"
+                      ],
+                      "properties": {
+                        "hydra:member": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/UserTypeRegistrationForm.jsonld-user_type_registration_form_read"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_read"
+                  }
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserTypeRegistrationForm.multipart-user_type_registration_form_read"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          }
+        },
+        "summary": "List the user types' own sign-up forms",
+        "description": "Every user type that has its own sign-up form. Filter with ?userType=/api/v1/roles/{id}.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The collection page number",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "itemsPerPage",
+            "in": "query",
+            "description": "The number of items per page",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "userType",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "userType[]",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          }
+        ]
+      },
+      "post": {
+        "operationId": "api_user_type_registration_forms_post",
+        "tags": [
+          "UserTypeRegistrationForm"
+        ],
+        "responses": {
+          "201": {
+            "description": "UserTypeRegistrationForm resource created",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.jsonld-user_type_registration_form_read"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_read"
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.multipart-user_type_registration_form_read"
+                }
+              }
+            },
+            "links": {}
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "422": {
+            "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
+            "links": {}
+          }
+        },
+        "summary": "Give a user type its own sign-up form",
+        "description": "Body: userType (IRI of a user type of this workspace, /api/v1/roles/{id}; the type needs a slug, which becomes the form's link), isActive, defaultMembershipFeePrice (optional fee level IRI), formConfig as for PATCH. One form per user type.",
+        "parameters": [],
+        "requestBody": {
+          "description": "The new UserTypeRegistrationForm resource",
+          "content": {
+            "application/ld+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_write"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_write"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_write"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/user_type_registration_forms/{id}": {
+      "get": {
+        "operationId": "api_user_type_registration_forms_id_get",
+        "tags": [
+          "UserTypeRegistrationForm"
+        ],
+        "responses": {
+          "200": {
+            "description": "UserTypeRegistrationForm resource",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.jsonld-user_type_registration_form_read"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_read"
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.multipart-user_type_registration_form_read"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          }
+        },
+        "summary": "Read a user type's own sign-up form",
+        "description": "One user type's sign-up form: the fields people of that type fill in when they register through its own link, instead of the workspace's sign-up form (GET /api/v1/workspace-forms/register).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UserTypeRegistrationForm identifier",
+            "required": true,
+            "deprecated": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple",
+            "explode": false
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "api_user_type_registration_forms_id_delete",
+        "tags": [
+          "UserTypeRegistrationForm"
+        ],
+        "responses": {
+          "204": {
+            "description": "UserTypeRegistrationForm resource deleted"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          }
+        },
+        "summary": "Delete a user type's own sign-up form",
+        "description": "People of that type then sign up through the workspace's sign-up form.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UserTypeRegistrationForm identifier",
+            "required": true,
+            "deprecated": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple",
+            "explode": false
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "api_user_type_registration_forms_id_patch",
+        "tags": [
+          "UserTypeRegistrationForm"
+        ],
+        "responses": {
+          "200": {
+            "description": "UserTypeRegistrationForm resource updated",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.jsonld-user_type_registration_form_read"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_read"
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTypeRegistrationForm.multipart-user_type_registration_form_read"
+                }
+              }
+            },
+            "links": {}
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "links": {}
+          },
+          "422": {
+            "description": "An error occurred",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstraintViolation"
+                }
+              }
+            },
+            "links": {}
+          }
+        },
+        "summary": "Change a user type's own sign-up form",
+        "description": "formConfig.fields is the whole field list in display order, each {\"type\": \"standard\", \"key\": \"phoneNumber\", \"mandatory\": true} or {\"type\": \"custom\", \"customFieldId\": 12, \"mandatory\": false}; it replaces the current one. Email is always kept, required. Custom fields must be profile custom fields of this workspace and not file fields. formConfig also holds title, description, textDisplayedBeforeForm, textDisplayedAfterForm and textVolunteerOptIn. isActive switches the form on; defaultMembershipFeePrice preselects a fee level of this workspace.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UserTypeRegistrationForm identifier",
+            "required": true,
+            "deprecated": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple",
+            "explode": false
+          }
+        ],
+        "requestBody": {
+          "description": "The updated UserTypeRegistrationForm resource",
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserTypeRegistrationForm-user_type_registration_form_write.jsonMergePatch"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/workspace-forms": {
+      "get": {
+        "operationId": "workspaceFormsList",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "List the workspace forms",
+        "description": "The sign-up, profile, membership application and referral forms, each with its fields in display order and its texts.",
+        "parameters": []
+      }
+    },
+    "/api/v1/workspace-forms/adhesion": {
+      "get": {
+        "operationId": "workspaceFormsAdhesionGet",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Read the Membership application form",
+        "description": "The fields asked on a membership application (adhesion), when the Membership applications module is on.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- address: Postal address.\n- birthday: Date of birth.\n- gender: Gender.\n- address_street: Street of the postal address.\n- address_details: Further address details (building, flat).\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- local_center: Chapter (local centre) the person joins.\n- user_type: User type the person picks (member, volunteer...).\n- profession_headline: Professional headline.\n- profession_job: Job title.\n- profession_expertise: Areas of expertise.\n- profession_sector: Sector the person works in.\n- profession_industry: Industry the person works in.\n- phoneNumber: Phone number.\n- id_serial_number: Identity card series and number.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- personalNumber: The organisation's own member number.\n- education_status: Education level.\n- certification: Certifications held.\n- experience_history: Work and volunteering experience.\n- fee_price: Membership fee level the person picks.",
+        "parameters": []
+      },
+      "patch": {
+        "operationId": "workspaceFormsAdhesionUpdate",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Refused; the message names each problem"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Change the Membership application form",
+        "description": "The fields asked on a membership application (adhesion), when the Membership applications module is on.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- address: Postal address.\n- birthday: Date of birth.\n- gender: Gender.\n- address_street: Street of the postal address.\n- address_details: Further address details (building, flat).\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- local_center: Chapter (local centre) the person joins.\n- user_type: User type the person picks (member, volunteer...).\n- profession_headline: Professional headline.\n- profession_job: Job title.\n- profession_expertise: Areas of expertise.\n- profession_sector: Sector the person works in.\n- profession_industry: Industry the person works in.\n- phoneNumber: Phone number.\n- id_serial_number: Identity card series and number.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- personalNumber: The organisation's own member number.\n- education_status: Education level.\n- certification: Certifications held.\n- experience_history: Work and volunteering experience.\n- fee_price: Membership fee level the person picks.\n\nReturns the form after the change with `changes` (key, from, to).",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Check and report the change without saving it",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "requestBody": {
+          "description": "fields and/or texts",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "texts": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {}
+                  },
+                  "fields": {
+                    "type": "array",
+                    "description": "The whole field list in display order; it replaces the current one.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "key"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "first_name",
+                                "middle_name",
+                                "last_name",
+                                "personal_id_number",
+                                "address",
+                                "birthday",
+                                "gender",
+                                "address_street",
+                                "address_details",
+                                "town_from",
+                                "town_current",
+                                "map_location",
+                                "local_center",
+                                "user_type",
+                                "profession_headline",
+                                "profession_job",
+                                "profession_expertise",
+                                "profession_sector",
+                                "profession_industry",
+                                "phoneNumber",
+                                "id_serial_number",
+                                "facebook",
+                                "twitter",
+                                "linkedin",
+                                "instagram",
+                                "telegram",
+                                "tiktok",
+                                "personalNumber",
+                                "education_status",
+                                "certification",
+                                "experience_history",
+                                "fee_price"
+                              ]
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "customFieldId"
+                          ],
+                          "properties": {
+                            "customFieldId": {
+                              "type": "integer",
+                              "description": "A profile custom field of this workspace."
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/workspace-forms/profile": {
+      "get": {
+        "operationId": "workspaceFormsProfileGet",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Read the Profile form",
+        "description": "The fields members see and fill in on their own profile. A required field is asked for until it is filled in; an immutable custom field can be set once and then only an admin changes it.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- birthday: Date of birth.\n- gender: Gender.\n- bio: Short free-text biography.\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- phoneNumber: Phone number.\n- address: Postal address.\n- postal_code: Postal code.\n- website: Personal website.\n- signal: Signal handle.\n- bsky: Bluesky handle.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- profession_headline: Professional headline.\n- profession_industry: Industry the person works in.\n- profession_sector: Sector the person works in.\n- companyName: Company name, for people joining on behalf of a company.\n- companyIdentifier: Company tax or VAT identifier.\n- companyAddress: Company address.\n- companyRegNo: Company registration number.\n- professionOrganization: Organisation the person works for.\n- professionOrganizationWebsite: Website of the organisation the person works for.\n- professionOrganizationRole: Role at that organisation.",
+        "parameters": []
+      },
+      "patch": {
+        "operationId": "workspaceFormsProfileUpdate",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Refused; the message names each problem"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Change the Profile form",
+        "description": "The fields members see and fill in on their own profile. A required field is asked for until it is filled in; an immutable custom field can be set once and then only an admin changes it.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- birthday: Date of birth.\n- gender: Gender.\n- bio: Short free-text biography.\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- phoneNumber: Phone number.\n- address: Postal address.\n- postal_code: Postal code.\n- website: Personal website.\n- signal: Signal handle.\n- bsky: Bluesky handle.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- profession_headline: Professional headline.\n- profession_industry: Industry the person works in.\n- profession_sector: Sector the person works in.\n- companyName: Company name, for people joining on behalf of a company.\n- companyIdentifier: Company tax or VAT identifier.\n- companyAddress: Company address.\n- companyRegNo: Company registration number.\n- professionOrganization: Organisation the person works for.\n- professionOrganizationWebsite: Website of the organisation the person works for.\n- professionOrganizationRole: Role at that organisation.\n\nReturns the form after the change with `changes` (key, from, to).",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Check and report the change without saving it",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "requestBody": {
+          "description": "fields and/or texts",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "texts": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {}
+                  },
+                  "fields": {
+                    "type": "array",
+                    "description": "The whole field list in display order; it replaces the current one.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "key"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "first_name",
+                                "middle_name",
+                                "last_name",
+                                "personal_id_number",
+                                "birthday",
+                                "gender",
+                                "bio",
+                                "town_from",
+                                "town_current",
+                                "map_location",
+                                "phoneNumber",
+                                "address",
+                                "postal_code",
+                                "website",
+                                "signal",
+                                "bsky",
+                                "facebook",
+                                "twitter",
+                                "linkedin",
+                                "instagram",
+                                "telegram",
+                                "tiktok",
+                                "profession_headline",
+                                "profession_industry",
+                                "profession_sector",
+                                "companyName",
+                                "companyIdentifier",
+                                "companyAddress",
+                                "companyRegNo",
+                                "professionOrganization",
+                                "professionOrganizationWebsite",
+                                "professionOrganizationRole"
+                              ]
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            },
+                            "immutable": {
+                              "type": "boolean",
+                              "description": "Custom fields only: members fill it in once; after that only an admin changes it."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "customFieldId"
+                          ],
+                          "properties": {
+                            "customFieldId": {
+                              "type": "integer",
+                              "description": "A profile custom field of this workspace."
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            },
+                            "immutable": {
+                              "type": "boolean",
+                              "description": "Custom fields only: members fill it in once; after that only an admin changes it."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/workspace-forms/referral": {
+      "get": {
+        "operationId": "workspaceFormsReferralGet",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Read the Referral questions",
+        "description": "The three questions a member answers when vouching for someone who wants to join, when the referral programme is on (workspace-settings module referral). All three must be filled in while the programme is on.\n\nTexts:\n- question1: First question a member answers when vouching for someone.\n- question2: Second question.\n- question3: Third question.",
+        "parameters": []
+      },
+      "patch": {
+        "operationId": "workspaceFormsReferralUpdate",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Refused; the message names each problem"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Change the Referral questions",
+        "description": "The three questions a member answers when vouching for someone who wants to join, when the referral programme is on (workspace-settings module referral). All three must be filled in while the programme is on.\n\nTexts:\n- question1: First question a member answers when vouching for someone.\n- question2: Second question.\n- question3: Third question.\n\nReturns the form after the change with `changes` (key, from, to).",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Check and report the change without saving it",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "requestBody": {
+          "description": "fields and/or texts",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "texts": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "question1": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "First question a member answers when vouching for someone."
+                      },
+                      "question2": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Second question."
+                      },
+                      "question3": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Third question."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/workspace-forms/register": {
+      "get": {
+        "operationId": "workspaceFormsRegisterGet",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Read the Sign-up form",
+        "description": "The form people fill in to create an account on the workspace (/register). Email and password are always on it and required. It cannot ask for files (nothing can be uploaded before the account exists): put a file custom field on the profile form instead, where new members are asked for it after signing up. A user type can have its own sign-up form instead: /user_type_registration_forms.\n\nBuilt-in fields:\n- email: Email address; the account login.\n- password: Password for the new account.\n- first_name: First name.\n- middle_name: Middle name.\n- personal_id_number: National personal identification number.\n- personalNumber: The organisation's own member number.\n- last_name: Last name.\n- birthday: Date of birth.\n- gender: Gender.\n- phoneNumber: Phone number.\n- address: Postal address.\n- postal_code: Postal code.\n- town_current: Town the person lives in.\n- town_from: Town the person is from.\n- local_center: Chapter (local centre) the person joins.\n- user_type: User type the person picks (member, volunteer...).\n- fee_price: Membership fee level the person picks.\n- profession_headline: Professional headline.\n- profession_industry: Industry the person works in.\n- professionOrganization: Organisation the person works for.\n- professionOrganizationRole: Role at that organisation.\n- companyIdentifier: Company tax or VAT identifier.\n- companyName: Company name, for people joining on behalf of a company.\n- companyAddress: Company address.\n- companyRegNo: Company registration number.\n- website: Personal website.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- signal: Signal handle.\n- bsky: Bluesky handle.\n\nTexts:\n- textTitle: Heading shown above the sign-up form. Empty uses the default.\n- textDisplayedBeforeForm: Text shown before the form on its first step; line breaks are kept, basic formatting allowed.\n- textDisplayedAfterForm: Text shown after the form.\n- textVolunteerOptIn: Label of a \"I want to volunteer\" tick box; empty hides the box.\n- textParentOptIn: Label of a \"I am signing up as a parent\" tick box; empty hides the box.\n- collectEmailFirst: Ask for the email address on its own first step, before the rest of the form.\n- isCompanyForm: The form also creates a company for the person signing up (company fields).\n- layoutMode: Page layout of the sign-up form: sidemenu (steps listed beside the form) or floating (a card over the background).",
+        "parameters": []
+      },
+      "patch": {
+        "operationId": "workspaceFormsRegisterUpdate",
+        "tags": [
+          "WorkspaceForms"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Refused; the message names each problem"
+          },
+          "403": {
+            "description": "Not a workspace administrator"
+          },
+          "404": {
+            "description": "No such form"
+          }
+        },
+        "summary": "Change the Sign-up form",
+        "description": "The form people fill in to create an account on the workspace (/register). Email and password are always on it and required. It cannot ask for files (nothing can be uploaded before the account exists): put a file custom field on the profile form instead, where new members are asked for it after signing up. A user type can have its own sign-up form instead: /user_type_registration_forms.\n\nBuilt-in fields:\n- email: Email address; the account login.\n- password: Password for the new account.\n- first_name: First name.\n- middle_name: Middle name.\n- personal_id_number: National personal identification number.\n- personalNumber: The organisation's own member number.\n- last_name: Last name.\n- birthday: Date of birth.\n- gender: Gender.\n- phoneNumber: Phone number.\n- address: Postal address.\n- postal_code: Postal code.\n- town_current: Town the person lives in.\n- town_from: Town the person is from.\n- local_center: Chapter (local centre) the person joins.\n- user_type: User type the person picks (member, volunteer...).\n- fee_price: Membership fee level the person picks.\n- profession_headline: Professional headline.\n- profession_industry: Industry the person works in.\n- professionOrganization: Organisation the person works for.\n- professionOrganizationRole: Role at that organisation.\n- companyIdentifier: Company tax or VAT identifier.\n- companyName: Company name, for people joining on behalf of a company.\n- companyAddress: Company address.\n- companyRegNo: Company registration number.\n- website: Personal website.\n- facebook: Facebook profile.\n- twitter: X (Twitter) profile.\n- linkedin: LinkedIn profile.\n- instagram: Instagram profile.\n- telegram: Telegram handle.\n- tiktok: TikTok profile.\n- signal: Signal handle.\n- bsky: Bluesky handle.\n\nTexts:\n- textTitle: Heading shown above the sign-up form. Empty uses the default.\n- textDisplayedBeforeForm: Text shown before the form on its first step; line breaks are kept, basic formatting allowed.\n- textDisplayedAfterForm: Text shown after the form.\n- textVolunteerOptIn: Label of a \"I want to volunteer\" tick box; empty hides the box.\n- textParentOptIn: Label of a \"I am signing up as a parent\" tick box; empty hides the box.\n- collectEmailFirst: Ask for the email address on its own first step, before the rest of the form.\n- isCompanyForm: The form also creates a company for the person signing up (company fields).\n- layoutMode: Page layout of the sign-up form: sidemenu (steps listed beside the form) or floating (a card over the background).\n\nReturns the form after the change with `changes` (key, from, to).",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "Check and report the change without saving it",
+            "required": false,
+            "deprecated": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "requestBody": {
+          "description": "fields and/or texts",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "texts": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "textTitle": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Heading shown above the sign-up form. Empty uses the default."
+                      },
+                      "textDisplayedBeforeForm": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Text shown before the form on its first step; line breaks are kept, basic formatting allowed."
+                      },
+                      "textDisplayedAfterForm": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Text shown after the form."
+                      },
+                      "textVolunteerOptIn": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Label of a \"I want to volunteer\" tick box; empty hides the box."
+                      },
+                      "textParentOptIn": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Label of a \"I am signing up as a parent\" tick box; empty hides the box."
+                      },
+                      "collectEmailFirst": {
+                        "type": "boolean",
+                        "description": "Ask for the email address on its own first step, before the rest of the form."
+                      },
+                      "isCompanyForm": {
+                        "type": "boolean",
+                        "description": "The form also creates a company for the person signing up (company fields)."
+                      },
+                      "layoutMode": {
+                        "type": "string",
+                        "enum": [
+                          "sidemenu",
+                          "floating"
+                        ],
+                        "description": "Page layout of the sign-up form: sidemenu (steps listed beside the form) or floating (a card over the background)."
+                      }
+                    }
+                  },
+                  "fields": {
+                    "type": "array",
+                    "description": "The whole field list in display order; it replaces the current one. Email and password are always kept, required.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "key"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "email",
+                                "password",
+                                "first_name",
+                                "middle_name",
+                                "personal_id_number",
+                                "personalNumber",
+                                "last_name",
+                                "birthday",
+                                "gender",
+                                "phoneNumber",
+                                "address",
+                                "postal_code",
+                                "town_current",
+                                "town_from",
+                                "local_center",
+                                "user_type",
+                                "fee_price",
+                                "profession_headline",
+                                "profession_industry",
+                                "professionOrganization",
+                                "professionOrganizationRole",
+                                "companyIdentifier",
+                                "companyName",
+                                "companyAddress",
+                                "companyRegNo",
+                                "website",
+                                "facebook",
+                                "twitter",
+                                "linkedin",
+                                "instagram",
+                                "telegram",
+                                "tiktok",
+                                "signal",
+                                "bsky"
+                              ]
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "customFieldId"
+                          ],
+                          "properties": {
+                            "customFieldId": {
+                              "type": "integer",
+                              "description": "A profile custom field of this workspace."
+                            },
+                            "mandatory": {
+                              "type": "boolean",
+                              "description": "The person must fill it in."
+                            }
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               }
@@ -352635,6 +352841,324 @@
             ]
           }
         }
+      },
+      "UserTypeRegistrationForm-user_type_registration_form_write.jsonMergePatch": {
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "example": "/api/v1/tenants/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "userType": {
+            "example": "/api/v1/roles/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "defaultMembershipFeePrice": {
+            "example": "/api/v1/product_prices/1",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "iri-reference"
+          },
+          "isActive": {
+            "default": false,
+            "type": "boolean"
+          },
+          "formConfig": {
+            "default": {
+              "title": null,
+              "description": null,
+              "textDisplayedBeforeForm": null,
+              "textDisplayedAfterForm": null,
+              "textVolunteerOptIn": null,
+              "fields": []
+            },
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "UserTypeRegistrationForm.multipart-user_type_registration_form_read": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "tenant": {
+            "example": "/api/v1/tenants/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "userType": {
+            "$ref": "#/components/schemas/Role.multipart-user_type_registration_form_read"
+          },
+          "defaultMembershipFeePrice": {
+            "example": "/api/v1/product_prices/1",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "iri-reference"
+          },
+          "isActive": {
+            "default": false,
+            "type": "boolean"
+          },
+          "formConfig": {
+            "default": {
+              "title": null,
+              "description": null,
+              "textDisplayedBeforeForm": null,
+              "textDisplayedAfterForm": null,
+              "textVolunteerOptIn": null,
+              "fields": []
+            },
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "dateCreated": {
+            "readOnly": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "dateUpdated": {
+            "readOnly": true,
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Role.multipart-user_type_registration_form_read": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UserTypeRegistrationForm-user_type_registration_form_read": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "integer"
+          },
+          "tenant": {
+            "example": "/api/v1/tenants/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "userType": {
+            "$ref": "#/components/schemas/Role-user_type_registration_form_read"
+          },
+          "defaultMembershipFeePrice": {
+            "example": "/api/v1/product_prices/1",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "iri-reference"
+          },
+          "isActive": {
+            "default": false,
+            "type": "boolean"
+          },
+          "formConfig": {
+            "default": {
+              "title": null,
+              "description": null,
+              "textDisplayedBeforeForm": null,
+              "textDisplayedAfterForm": null,
+              "textVolunteerOptIn": null,
+              "fields": []
+            },
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "dateCreated": {
+            "readOnly": true,
+            "type": "string",
+            "format": "date-time"
+          },
+          "dateUpdated": {
+            "readOnly": true,
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Role-user_type_registration_form_read": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UserTypeRegistrationForm.jsonld-user_type_registration_form_read": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HydraItemBaseSchema"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "readOnly": true,
+                "type": "integer"
+              },
+              "tenant": {
+                "example": "/api/v1/tenants/1",
+                "type": "string",
+                "format": "iri-reference"
+              },
+              "userType": {
+                "$ref": "#/components/schemas/Role.jsonld-user_type_registration_form_read"
+              },
+              "defaultMembershipFeePrice": {
+                "example": "/api/v1/product_prices/1",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "iri-reference"
+              },
+              "isActive": {
+                "default": false,
+                "type": "boolean"
+              },
+              "formConfig": {
+                "default": {
+                  "title": null,
+                  "description": null,
+                  "textDisplayedBeforeForm": null,
+                  "textDisplayedAfterForm": null,
+                  "textVolunteerOptIn": null,
+                  "fields": []
+                },
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "dateCreated": {
+                "readOnly": true,
+                "type": "string",
+                "format": "date-time"
+              },
+              "dateUpdated": {
+                "readOnly": true,
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "Role.jsonld-user_type_registration_form_read": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HydraItemBaseSchema"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "UserTypeRegistrationForm-user_type_registration_form_write": {
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "example": "/api/v1/tenants/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "userType": {
+            "example": "/api/v1/roles/1",
+            "type": "string",
+            "format": "iri-reference"
+          },
+          "defaultMembershipFeePrice": {
+            "example": "/api/v1/product_prices/1",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "iri-reference"
+          },
+          "isActive": {
+            "default": false,
+            "type": "boolean"
+          },
+          "formConfig": {
+            "default": {
+              "title": null,
+              "description": null,
+              "textDisplayedBeforeForm": null,
+              "textDisplayedAfterForm": null,
+              "textVolunteerOptIn": null,
+              "fields": []
+            },
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
       }
     },
     "responses": {},
@@ -353180,6 +353704,14 @@
     {
       "name": "WorkspaceSettings",
       "description": "The workspace's module settings: which modules are on (events, fees, groups, voting...) and how\neach behaves - who may post, which emails go out, how membership fees run. The same switches\nan admin sees under Settings > Modules.\n\nRead first, then change only what the person asked for:\n\n  GET   /api/v1/workspace-settings            every module: what it is and its current values\n  GET   /api/v1/workspace-settings/{module}   one module, with what each setting does, its type,\n                                             allowed values, default and side effects\n  PATCH /api/v1/workspace-settings/{module}   send only the settings that change; the rest are\n                                             left as they are\n\nA setting marked `confirm` reaches money, members' data or how people sign in: send the PATCH\nwith ?dryRun=true first, tell the person what will change (the response lists the changes and\ntheir side effects), and apply only when they agree. A dry run saves nothing.\n\nSettings marked tier `staff` are switched by Orgo and refused here; tier `system` settings are\nwritten by the platform itself. Every change is recorded in the workspace's activity log under\nthe admin's name. Requires a workspace administrator."
+    },
+    {
+      "name": "UserTypeRegistrationForm",
+      "description": "Resource 'UserTypeRegistrationForm' operations."
+    },
+    {
+      "name": "WorkspaceForms",
+      "description": "The workspace's own forms: the sign-up form (register), the member profile form (profile), the\nmembership application form (adhesion) and the referral questions (referral). The same forms an\nadmin builds under Settings > Forms.\n\n  GET   /api/v1/workspace-forms          every form with its fields in order\n  GET   /api/v1/workspace-forms/{form}   one form, plus the standard and custom fields that can be added\n  PATCH /api/v1/workspace-forms/{form}   `fields`: the whole new list in display order (read it, change\n                                         it, send it back); `texts`: only the texts that change\n\nA field is {\"key\": \"phoneNumber\", \"mandatory\": true} for a built-in field, or {\"customFieldId\": 12,\n\"mandatory\": false} for a custom field (create one first with POST /api/v1/custom_fields,\ndiscriminator profile). On the profile form a custom field can be \"immutable\": members fill it in\nonce. Send ?dryRun=true to see the result without saving. Each user type can have its own sign-up\nform instead of the workspace's: /api/v1/user_type_registration_forms. Every change is recorded in\nthe workspace's activity log. Requires a workspace administrator."
     }
   ],
   "webhooks": {

@@ -5235,7 +5235,7 @@
     "path": "/api/v1/roles",
     "tag": "Role",
     "summary": "Create a role",
-    "description": "Creates a new role within the tenant. Roles define positions within the organizational structure and can be assigned to users within units. Restricted to tenant administrators.",
+    "description": "Creates a new role within the tenant. Roles define positions within the organizational structure and can be assigned to users within units. Restricted to tenant administrators. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
     "hasBody": true,
     "deprecated": false
   },
@@ -5265,7 +5265,7 @@
     "path": "/api/v1/roles/{id}",
     "tag": "Role",
     "summary": "Update a role",
-    "description": "Updates role properties such as name and permissions. Automatically recalculates permissions for users assigned to this role (up to 300 users inline; larger sets require async processing). Restricted to tenant administrators.",
+    "description": "Updates role properties such as name and permissions. Automatically recalculates permissions for users assigned to this role (up to 300 users inline; larger sets require async processing). Restricted to tenant administrators. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
     "hasBody": true,
     "deprecated": false
   },
@@ -6615,7 +6615,7 @@
     "path": "/api/v1/user_roles",
     "tag": "UserRole",
     "summary": "List user roles",
-    "description": "Returns a paginated list of user role assignments, ordered by end date descending. Paginated at 20 items per page.",
+    "description": "Returns a paginated list of user role assignments, ordered by end date descending. Default page size 20, up to 200 via itemsPerPage.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6625,7 +6625,7 @@
     "path": "/api/v1/user_roles",
     "tag": "UserRole",
     "summary": "Create a user role",
-    "description": "Assigns a user to a unit with a specific role. Permission checks vary by unit type: RoleGroup requires HR_TENANT or group admin, Group requires group admin, LocalCenter requires HR_LOCAL. Automatically creates a UserUnitRoleGroup record and a follow relationship for the user. Admin flag assignment requires group admin or HR_TENANT permission.",
+    "description": "Assigns a user to a unit with a specific role. Permission checks vary by unit type: RoleGroup requires HR_TENANT or group admin, Group requires group admin, LocalCenter requires HR_LOCAL. Automatically creates a UserUnitRoleGroup record and a follow relationship for the user. Admin flag assignment requires group admin or HR_TENANT permission. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
     "hasBody": true,
     "deprecated": false
   },
@@ -6635,7 +6635,7 @@
     "path": "/api/v1/user_roles/{id}",
     "tag": "UserRole",
     "summary": "Delete a user role",
-    "description": "Removes a user role assignment. Requires HR_LOCAL permission on the user local center (for unit or user-type roles) or HR_TENANT permission.",
+    "description": "Removes a user role assignment. Requires HR_LOCAL permission on the chapter of the role unit when the unit belongs to a chapter, otherwise on the user local center (for unit or user-type roles); HR_TENANT bypasses.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6655,7 +6655,57 @@
     "path": "/api/v1/user_roles/{id}",
     "tag": "UserRole",
     "summary": "Update a user role",
-    "description": "Updates a user role assignment (e.g., change role, set end date, toggle admin flag). Requires HR_LOCAL permission on the user local center (for unit or user-type roles) or HR_TENANT permission.",
+    "description": "Updates a user role assignment (e.g., change role, set end date, toggle admin flag). Requires HR_LOCAL permission on the chapter of the role unit when the unit belongs to a chapter, otherwise on the user local center (for unit or user-type roles); HR_TENANT bypasses. Hands out power: tell the person exactly what will change and who gains which rights, and send it only after they agree.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_user_type_registration_forms_get_collection",
+    "method": "GET",
+    "path": "/api/v1/user_type_registration_forms",
+    "tag": "UserTypeRegistrationForm",
+    "summary": "List the user types' own sign-up forms",
+    "description": "Every user type that has its own sign-up form. Filter with ?userType=/api/v1/roles/{id}.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_user_type_registration_forms_post",
+    "method": "POST",
+    "path": "/api/v1/user_type_registration_forms",
+    "tag": "UserTypeRegistrationForm",
+    "summary": "Give a user type its own sign-up form",
+    "description": "Body: userType (IRI of a user type of this workspace, /api/v1/roles/{id}; the type needs a slug, which becomes the form's link), isActive, defaultMembershipFeePrice (optional fee level IRI), formConfig as for PATCH. One form per user type.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_user_type_registration_forms_id_delete",
+    "method": "DELETE",
+    "path": "/api/v1/user_type_registration_forms/{id}",
+    "tag": "UserTypeRegistrationForm",
+    "summary": "Delete a user type's own sign-up form",
+    "description": "People of that type then sign up through the workspace's sign-up form.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_user_type_registration_forms_id_get",
+    "method": "GET",
+    "path": "/api/v1/user_type_registration_forms/{id}",
+    "tag": "UserTypeRegistrationForm",
+    "summary": "Read a user type's own sign-up form",
+    "description": "One user type's sign-up form: the fields people of that type fill in when they register through its own link, instead of the workspace's sign-up form (GET /api/v1/workspace-forms/register).",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_user_type_registration_forms_id_patch",
+    "method": "PATCH",
+    "path": "/api/v1/user_type_registration_forms/{id}",
+    "tag": "UserTypeRegistrationForm",
+    "summary": "Change a user type's own sign-up form",
+    "description": "formConfig.fields is the whole field list in display order, each {\"type\": \"standard\", \"key\": \"phoneNumber\", \"mandatory\": true} or {\"type\": \"custom\", \"customFieldId\": 12, \"mandatory\": false}; it replaces the current one. Email is always kept, required. Custom fields must be profile custom fields of this workspace and not file fields. formConfig also holds title, description, textDisplayedBeforeForm, textDisplayedAfterForm and textVolunteerOptIn. isActive switches the form on; defaultMembershipFeePrice preselects a fee level of this workspace.",
     "hasBody": true,
     "deprecated": false
   },
@@ -7870,6 +7920,96 @@
     "deprecated": false
   },
   {
+    "operationId": "workspaceFormsList",
+    "method": "GET",
+    "path": "/api/v1/workspace-forms",
+    "tag": "WorkspaceForms",
+    "summary": "List the workspace forms",
+    "description": "The sign-up, profile, membership application and referral forms, each with its fields in display order and its texts.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsAdhesionGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-forms/adhesion",
+    "tag": "WorkspaceForms",
+    "summary": "Read the Membership application form",
+    "description": "The fields asked on a membership application (adhesion), when the Membership applications module is on.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- address: Postal address.\n- birthday: Date of birth.\n- gender: Gender.\n- address_street: Street of the postal address.\n- address_details: Further address details (building, flat).\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- local_center: Chapter…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsAdhesionUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-forms/adhesion",
+    "tag": "WorkspaceForms",
+    "summary": "Change the Membership application form",
+    "description": "The fields asked on a membership application (adhesion), when the Membership applications module is on.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- address: Postal address.\n- birthday: Date of birth.\n- gender: Gender.\n- address_street: Street of the postal address.\n- address_details: Further address details (building, flat).\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- local_center: Chapter…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsProfileGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-forms/profile",
+    "tag": "WorkspaceForms",
+    "summary": "Read the Profile form",
+    "description": "The fields members see and fill in on their own profile. A required field is asked for until it is filled in; an immutable custom field can be set once and then only an admin changes it.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- birthday: Date of birth.\n- gender: Gender.\n- bio: Short free-text biography.\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- phoneNumber: Phone number.\n- address: Pos…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsProfileUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-forms/profile",
+    "tag": "WorkspaceForms",
+    "summary": "Change the Profile form",
+    "description": "The fields members see and fill in on their own profile. A required field is asked for until it is filled in; an immutable custom field can be set once and then only an admin changes it.\n\nBuilt-in fields:\n- first_name: First name.\n- middle_name: Middle name.\n- last_name: Last name.\n- personal_id_number: National personal identification number.\n- birthday: Date of birth.\n- gender: Gender.\n- bio: Short free-text biography.\n- town_from: Town the person is from.\n- town_current: Town the person lives in.\n- map_location: Location shown on the members map.\n- phoneNumber: Phone number.\n- address: Pos…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsReferralGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-forms/referral",
+    "tag": "WorkspaceForms",
+    "summary": "Read the Referral questions",
+    "description": "The three questions a member answers when vouching for someone who wants to join, when the referral programme is on (workspace-settings module referral). All three must be filled in while the programme is on.\n\nTexts:\n- question1: First question a member answers when vouching for someone.\n- question2: Second question.\n- question3: Third question.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsReferralUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-forms/referral",
+    "tag": "WorkspaceForms",
+    "summary": "Change the Referral questions",
+    "description": "The three questions a member answers when vouching for someone who wants to join, when the referral programme is on (workspace-settings module referral). All three must be filled in while the programme is on.\n\nTexts:\n- question1: First question a member answers when vouching for someone.\n- question2: Second question.\n- question3: Third question.\n\nReturns the form after the change with `changes` (key, from, to).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsRegisterGet",
+    "method": "GET",
+    "path": "/api/v1/workspace-forms/register",
+    "tag": "WorkspaceForms",
+    "summary": "Read the Sign-up form",
+    "description": "The form people fill in to create an account on the workspace (/register). Email and password are always on it and required. It cannot ask for files (nothing can be uploaded before the account exists): put a file custom field on the profile form instead, where new members are asked for it after signing up. A user type can have its own sign-up form instead: /user_type_registration_forms.\n\nBuilt-in fields:\n- email: Email address; the account login.\n- password: Password for the new account.\n- first_name: First name.\n- middle_name: Middle name.\n- personal_id_number: National personal identificati…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "workspaceFormsRegisterUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/workspace-forms/register",
+    "tag": "WorkspaceForms",
+    "summary": "Change the Sign-up form",
+    "description": "The form people fill in to create an account on the workspace (/register). Email and password are always on it and required. It cannot ask for files (nothing can be uploaded before the account exists): put a file custom field on the profile form instead, where new members are asked for it after signing up. A user type can have its own sign-up form instead: /user_type_registration_forms.\n\nBuilt-in fields:\n- email: Email address; the account login.\n- password: Password for the new account.\n- first_name: First name.\n- middle_name: Middle name.\n- personal_id_number: National personal identificati…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "workspaceSettingsList",
     "method": "GET",
     "path": "/api/v1/workspace-settings",
@@ -8505,7 +8645,7 @@
     "path": "/api/v1/workspace-settings/referral",
     "tag": "WorkspaceSettings",
     "summary": "Read the Referral settings",
-    "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSettings:\n- isActive: Turns on the referral programme: members vouch for new people by answering the referral questions. Needs the three referral questions to be filled in.\n- numberOfReferralsNeededForSignup: Number of member referrals (0 to 10) a new registrant needs before they can finish signing up; until then their account waits for referrals. 0 or empty means none needed.\n- question1: Legacy slot with no effect: the first referral question is stored in the…",
+    "description": "Referral programme: existing members vouch for new applicants, who may need a number of referrals before they can finish signing up.\n\nSettings:\n- isActive: Turns on the referral programme: members vouch for new people by answering the three referral questions. Those questions are set on the Referral page of the Users module in the admin app, not through this API; switching on is refused while one is empty.\n- numberOfReferralsNeededForSignup: Number of member referrals (0 to 10) a new registrant needs before they can finish signing up; until then their account waits for referrals. 0 or empty m…",
     "hasBody": false,
     "deprecated": false
   },
