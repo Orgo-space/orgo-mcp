@@ -1305,7 +1305,7 @@
     "path": "/api/v1/custom_fields",
     "tag": "CustomField",
     "summary": "Create a custom field",
-    "description": "Creates a new custom field definition for the tenant. Requires ADMIN_TENANT permission, or EVENT_TENANT permission if the discriminator is \"event\".",
+    "description": "Creates a new custom field definition for the tenant. A profile field needs the Orgo administrator (the stored tenant admin role), an event field EVENT_TENANT, a form field HR_TENANT (ADMIN_TENANT implies both), a company field ADMIN_TENANT. A dropdown, radio or checkboxes field takes its answers as fieldOptions: {\"options\": {\"yes\": \"Yes\", \"no\": \"No\"}}, key to label; answers are stored, and survey-form conditions refer to them, by key (a list under options gets the keys \"0\", \"1\"...). A boolean field has the keys \"0\" and \"1\".",
     "hasBody": true,
     "deprecated": false
   },
@@ -1315,7 +1315,7 @@
     "path": "/api/v1/custom_fields/{id}",
     "tag": "CustomField",
     "summary": "Delete a custom field",
-    "description": "Deletes a custom field and cleans up all references in tenant setting forms (profile, registration, adhesion) and user-type registration form configurations. Requires ADMIN_TENANT for non-event fields or EVENT_TENANT for event-discriminated fields.",
+    "description": "Deletes a custom field and cleans up all references in tenant setting forms (profile, registration, adhesion) and user-type registration form configurations. Returns 400 when the field is still used as a question on a form (the response names the forms) - remove it from those forms first. Needs the tier of the field's kind, as on create.",
     "hasBody": false,
     "deprecated": false
   },
@@ -1335,7 +1335,7 @@
     "path": "/api/v1/custom_fields/{id}",
     "tag": "CustomField",
     "summary": "Update a custom field",
-    "description": "Updates a custom field definition. Requires ADMIN_TENANT permission and tenant ownership. Validates tenant isolation.",
+    "description": "Updates a custom field definition. Needs the tier of the field's kind (as on create) for both its current and its new kind, and tenant ownership.",
     "hasBody": true,
     "deprecated": false
   },
@@ -1875,7 +1875,7 @@
     "path": "/api/v1/events",
     "tag": "Event",
     "summary": "Create an event",
-    "description": "Creates a new event in draft status. Automatically sets the current user as owner and assigns tenant. If ticketing is enabled, a linked Stripe product is created. Supports propagation to all local centers via the propagateToLocalCenters flag. Non-financial users cannot enable ticketing or public visibility.",
+    "description": "Creates a new event in draft status. Automatically sets the current user as owner and assigns tenant. If ticketing is enabled, a linked Stripe product is created. Supports propagation to all local centers via the propagateToLocalCenters flag. Non-financial users cannot enable ticketing or public visibility. With templateId (an event template of the tenant), the template agenda is created on the event dates in its timezone and the template hero image is copied when the event has no logo and useTemplateHero is not false, on the event and on every propagated copy; propagation is refused when act…",
     "hasBody": true,
     "deprecated": false
   },
@@ -1940,12 +1940,22 @@
     "deprecated": false
   },
   {
+    "operationId": "event_attendees_bulk",
+    "method": "POST",
+    "path": "/api/v1/events/{uuid}/attendees-bulk",
+    "tag": "Event",
+    "summary": "Add or invite several people to an event",
+    "description": "Queues the work and answers 202. mode \"add\" registers each person and confirms them (ticket email, optional guest tickets when the event has them on), at most 50 people; mode \"invite\" emails an invitation each, at most 10. A person is a member (userId) or an email address (email, name).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "event_attendees_export",
     "method": "GET",
     "path": "/api/v1/events/{uuid}/attendees-export",
     "tag": "Event",
     "summary": "Export event attendees",
-    "description": "Downloads a CSV file containing all attendees with their name, email, phone, organisation, ticket type, price, registration/RSVP status, partner details, discount codes, and custom field values. Requires event ownership, EVENT_TENANT, or EVENT_LOCAL permission.",
+    "description": "Downloads a CSV file containing attendees with their name, email, phone, organisation, ticket type, price, registration/RSVP status, partner details, discount codes, and custom field values. Accepts the same filter query params as the attendee list (statusRsvp, statusRegistration, isInvited, productPrice, user.fullName, user.email) so the export matches the filtered list; an unrecognised filter value returns 400. Filters apply to top-level attendees; their add-on partners are always included as partner columns. Requires event ownership, EVENT_TENANT, or EVENT_LOCAL permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -1960,6 +1970,56 @@
     "deprecated": false
   },
   {
+    "operationId": "eventQuestionsList",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/custom-fields",
+    "tag": "Event",
+    "summary": "List an event's own questions",
+    "description": "The questions created for this event, which its registration form can ask.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "eventQuestionCreate",
+    "method": "POST",
+    "path": "/api/v1/events/{uuid}/custom-fields",
+    "tag": "Event",
+    "summary": "Create a question for an event",
+    "description": "A question that exists for this event only. It is not asked until it is added to the registration form (PATCH /api/v1/events/{uuid}/registration-form).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "eventQuestionDelete",
+    "method": "DELETE",
+    "path": "/api/v1/events/{uuid}/custom-fields/{id}",
+    "tag": "Event",
+    "summary": "Delete an event question",
+    "description": "Also removes it from the registration form. Answers already given to it are deleted with it.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "eventQuestionUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/events/{uuid}/custom-fields/{id}",
+    "tag": "Event",
+    "summary": "Change an event question",
+    "description": "Send only what changes. Changing to a type without options clears the options.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_draft_availability",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/draft-availability",
+    "tag": "Event",
+    "summary": "Ticket availability of a draft",
+    "description": "Same response as GET /events/{uuid}/availability, for a draft event, which that anonymous endpoint refuses. Uncached. Returns 404 unless the event is a draft the caller may edit: owner, EVENT_TENANT, or EVENT_LOCAL on the event.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "event_duplicate",
     "method": "POST",
     "path": "/api/v1/events/{uuid}/duplicate",
@@ -1967,6 +2027,26 @@
     "summary": "Duplicate an event",
     "description": "Creates a copy of the event with all settings, tickets, vouchers, custom fields, speakers, and agenda. Excludes attendees. The duplicated event is created as a draft. Accepts optional unit IRI to place the copy in a different group.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_invite_audience",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/invite-audience",
+    "tag": "Event",
+    "summary": "Who a bulk invite of the event reaches",
+    "description": "Returns the name of the event's group and how many active members a bulk invite would reach. 400 for an event without a group.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_link_redemptions",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/link-redemptions",
+    "tag": "Event",
+    "summary": "List who registered through registration links",
+    "description": "Returns, per used registration link (invitation or ticket link) of the event, the attendees who registered through it: name, email, registration date and status (success, awaiting payment, canceled). Keyed by voucher uuid; unused links and discount vouchers are left out. No amounts. Requires EVENT_TENANT permission.",
+    "hasBody": false,
     "deprecated": false
   },
   {
@@ -1980,12 +2060,62 @@
     "deprecated": false
   },
   {
+    "operationId": "event_preview",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/preview",
+    "tag": "Event",
+    "summary": "Preview an event page",
+    "description": "Returns the public event page payload (same shape as GET /get_public_event_anonymous/{uuid}) plus `availability` and `isPreview: true`, uncached. For organisers testing a draft before publishing, members-only drafts included. Returns 404 unless the caller may edit the event: owner, EVENT_TENANT, or EVENT_LOCAL on the event.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_preview_token",
+    "method": "PATCH",
+    "path": "/api/v1/events/{uuid}/preview-token",
+    "tag": "Event",
+    "summary": "Get or create a draft preview link",
+    "description": "Returns `previewToken` and `previewUrl` for sharing the public page of a draft with people who have no account. Idempotent: the token is created once and reused until reset or publish. Only public, top-level drafts have one (400 otherwise). Requires event ownership, EVENT_TENANT, or EVENT_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_preview_token_reset",
+    "method": "PATCH",
+    "path": "/api/v1/events/{uuid}/preview-token/reset",
+    "tag": "Event",
+    "summary": "Reset a draft preview link",
+    "description": "Replaces the preview token of a public draft, so every previously shared preview link stops working, and returns the new `previewToken` and `previewUrl`. Requires event ownership, EVENT_TENANT, or EVENT_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "eventRegistrationFormGet",
+    "method": "GET",
+    "path": "/api/v1/events/{uuid}/registration-form",
+    "tag": "Event",
+    "summary": "Read an event's registration form",
+    "description": "The fields people fill in when they register for the event, in order, and the event's own questions that can be added.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "eventRegistrationFormUpdate",
+    "method": "PATCH",
+    "path": "/api/v1/events/{uuid}/registration-form",
+    "tag": "Event",
+    "summary": "Change an event's registration form",
+    "description": "`fields` is the whole list in display order, each {\"type\": \"standard\", \"key\": \"phone\", \"mandatory\": true} or {\"type\": \"custom\", \"customFieldId\": 12, \"mandatory\": false}; it replaces the current one. Built-in keys: email, name, phone, organisation, role, town_current, linkedin, twitter, instagram, company_identifier, company_name, company_address. Email and name are always kept, required. A custom field must be one of this event's questions (create it with POST /api/v1/events/{uuid}/custom-fields). Questions here cannot be conditional; only survey forms (/api/v1/forms) have conditions. Require…",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "event_save_as_template",
     "method": "POST",
     "path": "/api/v1/events/{uuid}/save-as-template",
     "tag": "Event",
     "summary": "Save event as template",
-    "description": "Creates an event template from the current event configuration, including ticket types, voucher definitions, custom field definitions, and settings. Requires ADMIN_TENANT permission.",
+    "description": "Creates an event template from the current event configuration, including ticket types, voucher definitions, custom field definitions, the agenda (as days and local times relative to the event start, without speakers) and settings. Requires the Orgo administrator (WORKSPACE_ADMIN).",
     "hasBody": true,
     "deprecated": false
   },
@@ -1995,8 +2125,28 @@
     "path": "/api/v1/events/{uuid}/send-invites",
     "tag": "Event",
     "summary": "Send event invitations",
-    "description": "Dispatches an async message to send email invitations to all eligible members. The event must be published unless sending propagated invites. Marks the event invitesSent status as \"sending\". Pass propagated: true to send invites for all propagated copies.",
+    "description": "Dispatches an async message to send email invitations to all eligible members. Emails cannot be unsent: tell the person who will get them (GET /events/{uuid}/invite-audience) and ask first. The event must be published unless sending propagated invites. Marks the event invitesSent status as \"sending\". Pass propagated: true to send invites for all propagated copies.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "event_ticket_currency",
+    "method": "PATCH",
+    "path": "/api/v1/events/{uuid}/ticket-currency",
+    "tag": "Event",
+    "summary": "Set the currency an event sells tickets in",
+    "description": "Body `{ \"currency\": \"ron\" }`. Moves the event product, its add-ons and fixed-amount vouchers to that currency. Allowed: eur, usd, ron, chf and the workspace currency; only the workspace currency when it has no exchange rate. Returns 400 for any other currency, or once the event has a ticket (archived ones included) or a payment. Requires EVENT_TENANT permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "search_events",
+    "method": "GET",
+    "path": "/api/v1/events/searchable",
+    "tag": "Event",
+    "summary": "Tenant-wide event search",
+    "description": "Returns up to 20 non-deleted, top-level events in the current tenant matching the optional `name` query parameter (case-insensitive substring, minimum 3 characters; without it, returns the 20 most recent). Bypasses unit-membership scoping so privileged admin users can find any event in the tenant. Requires COMMUNICATION_TENANT or EVENT_TENANT permission.",
+    "hasBody": false,
     "deprecated": false
   },
   {
@@ -2435,7 +2585,7 @@
     "path": "/api/v1/event_vouchers",
     "tag": "EventVoucher",
     "summary": "List event vouchers",
-    "description": "Returns all event vouchers for the current tenant, ordered by creation date descending. Filter by event to get vouchers for a specific event.",
+    "description": "Returns all event vouchers for the current tenant, ordered by creation date descending. Filter by event to get vouchers for a specific event. Requires EVENT_TENANT permission: codes are secrets.",
     "hasBody": false,
     "deprecated": false
   },
@@ -2465,7 +2615,7 @@
     "path": "/api/v1/event_vouchers/{uuid}",
     "tag": "EventVoucher",
     "summary": "Get an event voucher",
-    "description": "Returns a single voucher with its discount type, value, usage count, and limits.",
+    "description": "Returns a single voucher with its discount type, value, usage count, and limits. Requires EVENT_TENANT permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -2745,7 +2895,7 @@
     "path": "/api/v1/forms",
     "tag": "Form",
     "summary": "List forms",
-    "description": "Returns a paginated list of forms belonging to the current tenant. Results are filtered by tenant via Doctrine extensions. Default pagination is 12 items per page.",
+    "description": "Returns a paginated list of forms belonging to the current tenant. Results are filtered by tenant via Doctrine extensions. Default pagination is 12 items per page; clients may raise itemsPerPage.",
     "hasBody": false,
     "deprecated": false
   },
@@ -2755,7 +2905,7 @@
     "path": "/api/v1/forms",
     "tag": "Form",
     "summary": "Create a form",
-    "description": "Creates a new form in the current tenant. The form is created in DRAFT status by default.",
+    "description": "Creates a new form in the current tenant. The form is created in DRAFT status by default. Requires HR_TENANT, EVENT_TENANT or COMMUNICATION_TENANT permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -2765,7 +2915,7 @@
     "path": "/api/v1/forms/{uuid}",
     "tag": "Form",
     "summary": "Delete a form",
-    "description": "Soft-deletes a form by setting its status to DELETED. The form record is preserved in the database for audit purposes but hidden from listings.",
+    "description": "Soft-deletes a form by setting its status to DELETED. The form record is preserved in the database for audit purposes but hidden from listings. Requires form ownership or HR_TENANT/EVENT_TENANT/COMMUNICATION_TENANT permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -2785,7 +2935,7 @@
     "path": "/api/v1/forms/{uuid}",
     "tag": "Form",
     "summary": "Update a form",
-    "description": "Partially updates an existing form. Can modify title, description, settings, and status fields.",
+    "description": "Partially updates an existing form. Can modify title, description, settings, and status fields. Requires form ownership or HR_TENANT/EVENT_TENANT/COMMUNICATION_TENANT permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -2855,7 +3005,7 @@
     "path": "/api/v1/form_fields",
     "tag": "FormField",
     "summary": "Create a form field",
-    "description": "Creates a new form field linked to a form. Each form field wraps a custom field definition that specifies the field type (input, dropdown, radio, checkboxes, etc.) and options.",
+    "description": "Creates a new form field linked to a form. Each form field wraps a custom field definition that specifies the field type (input, dropdown, radio, checkboxes, etc.) and options. Create that custom field first (POST /custom_fields with discriminator \"form\") and pass its IRI as customField; a nested custom field object is not accepted. Conditional question: set conditionedFormField to the IRI of another question of the same form whose custom field is a dropdown, radio (multiple choice), checkboxes or boolean, and conditionedValues to the list of that question's option keys that reveal this one (…",
     "hasBody": true,
     "deprecated": false
   },
@@ -2885,7 +3035,7 @@
     "path": "/api/v1/form_fields/{id}",
     "tag": "FormField",
     "summary": "Update a form field",
-    "description": "Partially updates a form field. Can modify position, mandatory flag, description, and linked custom field properties.",
+    "description": "Partially updates a form field: position, mandatory flag, description, condition and profile target. customField takes an IRI only; edit the custom field itself through PATCH /custom_fields/{id}. Conditional question: set conditionedFormField to the IRI of another question of the same form whose custom field is a dropdown, radio (multiple choice), checkboxes or boolean, and conditionedValues to the list of that question's option keys that reveal this one (\"0\"/\"1\" for a boolean; for checkboxes any one selected key counts). A hidden question is not asked and its mandatory flag does not apply. C…",
     "hasBody": true,
     "deprecated": false
   },
@@ -4535,7 +4685,7 @@
     "path": "/api/v1/product_prices",
     "tag": "ProductPrice",
     "summary": "Create a product price",
-    "description": "Creates a new price tier for a product and syncs it to Stripe if a connected Stripe account exists. For event products, validates that ticket dates fall within the event timeframe. For fee products, supports version chaining via previousVersion field, which automatically sets validTo on the previous version. For bundle prices, auto-creates a hidden zero-price variant for bundle members. Requires FINANCIAL_TENANT or FINANCIAL_LOCAL permission.",
+    "description": "Creates a new price tier for a product and syncs it to Stripe if a connected Stripe account exists. For event products, validates that ticket dates fall within the event timeframe. For fee products, supports version chaining via previousVersion field, which automatically sets validTo on the previous version. For bundle prices, auto-creates a hidden zero-price variant for bundle members. A price is never negative, validTo is after validFrom, and maxSeats (an event ticket's seats) is never below the seats already sold. Requires FINANCIAL_TENANT or FINANCIAL_LOCAL permission; an event ticket (a…",
     "hasBody": true,
     "deprecated": false
   },
