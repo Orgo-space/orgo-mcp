@@ -2,7 +2,7 @@
 
 Model Context Protocol server for the [Orgo API](https://orgo.space/docs/api-reference). Lets LLM agents — Claude Desktop, Claude.ai, Cursor, Gemini, OpenAI Responses, custom agents — manage Orgo organizations: members, events, payments, contracts, communications, governance, learning.
 
-Built on the enriched Orgo OpenAPI spec: **488 paths**, **787 operations**, **122 resource families**, **18 webhook events**, hand-curated tag descriptions and code samples shipped in the package. That includes the **website builder** — an agent connected here can move an organisation's site in from WordPress or Squarespace and author pages on it.
+Built on the enriched Orgo OpenAPI spec: **655 paths**, **1030 operations**, **141 resource families**, **18 webhook events**, hand-curated tag descriptions and code samples shipped in the package. That includes the **website builder** — an agent connected here can move an organisation's site in from WordPress or Squarespace and author pages on it.
 
 ---
 
@@ -180,9 +180,9 @@ This keeps the OAuth bearer tokens tenant-scoped automatically and avoids cross-
 
 | Tool | Purpose |
 |---|---|
-| `list_resources` | List all 122 resource families (User, Event, Contact, Website, …) with descriptions. |
+| `list_resources` | List all 141 resource families (User, Event, Contact, Website, …) with descriptions. |
 | `describe_resource` | Tag description + every endpoint for one resource family. |
-| `list_endpoints` | Search the 787-operation catalog by tag / method / free-text. |
+| `list_endpoints` | Search the 1030-operation catalog by tag / method / free-text. |
 | `describe_endpoint` | Full OpenAPI spec for one operation: parameters, body, responses, code samples. |
 | `describe_schema` | JSON schema for a model (e.g. `User-user_read`). |
 | `list_webhooks` | All 18 webhook events. |
@@ -235,7 +235,7 @@ menu CRUD sit under `WebsitePage`, `WebsiteArticle` and `WebsiteMenuItem`). Two 
 
 ```
 orgo://docs/overview                            ← API overview (info.md)
-orgo://docs/tags                                ← Catalog of all 122 resource families
+orgo://docs/tags                                ← Catalog of all 141 resource families
 orgo://docs/webhooks                            ← Webhook event catalog
 orgo://docs/concepts/authentication             ← 5 auth methods explained
 orgo://docs/concepts/tenancy                    ← Host-header tenant resolution

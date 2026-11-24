@@ -1,29 +1,5 @@
 [
   {
-    "name": "DashboardWelcomeMessage",
-    "description": "A configurable banner / message that appears at the top of the member\ndashboard — used for announcements, onboarding tips, or seasonal\ncampaigns. Tenant-scoped, can be targeted per user via the current_user\nendpoint."
-  },
-  {
-    "name": "EventStatus",
-    "description": "Resource 'EventStatus' operations."
-  },
-  {
-    "name": "FormSubmission",
-    "description": "Resource 'FormSubmission' operations."
-  },
-  {
-    "name": "FormSubmissionAnswer",
-    "description": "Resource 'FormSubmissionAnswer' operations."
-  },
-  {
-    "name": "TenantProfessionDisabled",
-    "description": "Resource 'TenantProfessionDisabled' operations."
-  },
-  {
-    "name": "UserOption",
-    "description": "Resource 'UserOption' operations."
-  },
-  {
     "name": "Adhesion",
     "description": "A membership application. The applicant fills in personal data, uploads an\nID document and a signed adhesion form, optionally records a video answer,\nand submits it for HR review. HR runs an interview, then transitions the\napplication to a final state — which in turn assigns the `MEMBER` role and\nactivates the fee.\n\nLifecycle: `NEW` (draft, editable) → `PENDING` (submitted) → `VALIDATED`\n(data verified) → `INTERVIEWED` (interview complete) → `SUCCESS` (member\nactivated) or `REJECTED` (terminal). Each transition can trigger emails\n(confirmation, rejection, welcome) and side effects (role assignment, fee\nstart)."
   },
@@ -36,12 +12,20 @@
     "description": "Resource 'BadgeType' operations."
   },
   {
+    "name": "BadgeStep",
+    "description": "One step of a badge's checklist, as the organisation defines it.\n\nSteps are ordered by `position` within a badge. A step that members have\nalready recorded progress against is archived rather than deleted\n(BadgeStepRemoveController), so a member's history keeps reading correctly;\narchived steps are excluded from every progress count.\n\nMirrors BadgeType: integer id, no uuid, tenant column of its own (which is\nwhat ItemGetSecurityUserTenantExtension and\nCollectionSecurityCurrentUserExtension key tenant isolation off)."
+  },
+  {
     "name": "BadgeUser",
     "description": "Resource 'BadgeUser' operations."
   },
   {
-    "name": "BadgeHour",
-    "description": "Resource 'BadgeHour' operations."
+    "name": "BadgeActivityEvent",
+    "description": "Read-only projection of one thing that happened on a member's badges. Never persisted.\nEmitted by BadgeActivityProvider; serialized via the `badge_activity_read` group.\n\nShaped like App\\DTO\\TimelineEvent but kept separate on purpose: scoped API\ntokens are classified per resource class (ApiTokenResourceScope), and\nTimelineEvent is already granted to both the financial and members\ncategories. Reusing it would hand a financial-only token a member's badge\nhistory."
+  },
+  {
+    "name": "BadgeUserLogEntry",
+    "description": "Read-only projection of one BadgeUserLog row. Never persisted.\nEmitted by BadgeUserLogProvider; serialized via the `badge_user_log_read` group.\n\nKept apart from BadgeActivityEvent: that one is a member-facing feed, this is\nthe HR-only audit of an award, and `changes` carries the master's private note."
   },
   {
     "name": "BundleMember",
@@ -60,12 +44,24 @@
     "description": "Resource 'CompanyInvitation' operations."
   },
   {
+    "name": "CompanyMedia",
+    "description": "One image of a company's public gallery. Mirrors EventMedia; carries no tenant\nof its own because every access goes through the company (CompanyVoter checks\nthe company's tenant)."
+  },
+  {
     "name": "CompanyUser",
     "description": "Resource 'CompanyUser' operations."
   },
   {
     "name": "Contact",
     "description": "A person tracked by the organization who does not have a member account —\nprospects, event attendees, newsletter subscribers, donors. Contacts share\nmost profile fields with Users (email, phone, custom fields) but cannot log\nin. A Contact can be converted into a User by initiating an adhesion or\nsending an invitation. Contacts are scoped to a local center and protected\nby the same tenant-isolation rules as Users."
+  },
+  {
+    "name": "ContactNote",
+    "description": "A single, attributed note left on a Contact. Replaced Contact::$notes\n(a one-off text blob, dropped 2026-09-01) with an append-style thread where\neach entry records its author and timestamps. The migrated legacy blobs have\nno author, so $author is nullable.\n\nTenant is mapped explicitly (not delegated to the parent contact) because\nContactNote is an API Platform resource: the tenant-isolation Doctrine\nextensions emit `WHERE o.tenant = :tenant`, which requires a real column."
+  },
+  {
+    "name": "ContactRequest",
+    "description": "Resource 'ContactRequest' operations."
   },
   {
     "name": "Contract",
@@ -120,6 +116,10 @@
     "description": "Resource 'DashboardCategory' operations."
   },
   {
+    "name": "DashboardWelcomeMessage",
+    "description": "A configurable banner / message that appears at the top of the member\ndashboard — used for announcements, onboarding tips, or seasonal\ncampaigns. Tenant-scoped, can be targeted per user via the current_user\nendpoint."
+  },
+  {
     "name": "DashboardWidget",
     "description": "Resource 'DashboardWidget' operations."
   },
@@ -164,6 +164,14 @@
     "description": "A registration record linking a User or Contact to an Event. Carries the\nregistration form answers, ticket type, payment status, guest tickets,\ncheck-in state, and any QR-code identifier. Lifecycle: `NEW` (registered)\n→ `CONFIRMED` (admin-approved if required) → checked-in at the door.\nExternal invites (for non-Users) generate Contact records on confirmation."
   },
   {
+    "name": "EventBookmark",
+    "description": "Per-viewer, per-event \"I want to remember this person\" bookmark.\n\nCreated from the event-app QR scanner only; never has CRM or\nconnection side effects. Polymorphic on both ends (the viewer and\nthe target can each be a User or a Contact), mirroring NetworkingSession."
+  },
+  {
+    "name": "EventFeedCategory",
+    "description": "A tag that organizers attach to event-feed posts so attendees can filter.\nScoped per Event — \"Announcement\" in one event is unrelated to \"Announcement\"\nin another. Color is optional and used purely for the frontend chip styling."
+  },
+  {
     "name": "EventSpeaker",
     "description": "Resource 'EventSpeaker' operations."
   },
@@ -200,8 +208,12 @@
     "description": "Resource 'FormField' operations."
   },
   {
+    "name": "FormSubmission",
+    "description": "Resource 'FormSubmission' operations."
+  },
+  {
     "name": "Goal",
-    "description": "Resource 'Goal' operations."
+    "description": "The phase or milestone a task links to (`Task.goal`), with a name, colour\nand optional dates. The Orgo interface calls it an **objective**; the\nObjective resource is the optional parent that groups these, which the\ninterface calls a **goal**."
   },
   {
     "name": "Group",
@@ -248,6 +260,14 @@
     "description": "Resource 'LocalCenterUserType' operations."
   },
   {
+    "name": "NetworkingSession",
+    "description": "A 1:1 networking meeting between two event attendees.\n\nLifecycle: PENDING (default on create) -> CONFIRMED | DENIED | CANCELED_*.\nEither party can cancel from any state until the slot has elapsed.\nThe assigned space (table or open area) is decided at creation time by\nNetworkingSlotService::assignSpaceForSlot() — the inviter does not pick.\n\n`recipientWarnedAtBooking` snapshots whether the recipient had another\nconfirmed/pending session overlapping the slot at the moment the booking\nwas made. Used to render advisory copy in the invitation email and\nmeetings list. Never gated on — it is purely informational, since live\nconflicts can resolve themselves (the other meeting may be canceled)."
+  },
+  {
+    "name": "NetworkingSpace",
+    "description": "A bookable location for 1:1 networking sessions inside an event.\n\nOne entity, one knob: `capacityPerSlot`. A 1-on-1 table is just a space\nwith capacity 1; a shared lobby is a space with capacity N. Auto-assignment\npicks the first space (position ASC) with remaining capacity at the slot,\nso capacity is the only thing that matters at booking time."
+  },
+  {
     "name": "Newsletter",
     "description": "An email campaign — composed in the drag-and-drop builder, segmented by\naudience filter, scheduled or sent immediately, and tracked for opens /\nclicks. Lifecycle: `DRAFT` → `SCHEDULED` or `SENT`. Has clone, clone-to-non-\nopeners, and audience-statistics endpoints. Public preview pages let\nrecipients view the email in a browser."
   },
@@ -257,7 +277,7 @@
   },
   {
     "name": "Objective",
-    "description": "Resource 'Objective' operations."
+    "description": "An optional parent that groups Goals. The Orgo interface calls it a **goal**;\nthe Goal resource is what tasks link to, which the interface calls an\n**objective**."
   },
   {
     "name": "OfficialGazette",
@@ -270,6 +290,10 @@
   {
     "name": "Post",
     "description": "A message in a Discussion thread — top-level posts, replies, reactions, and\nmoderation actions. Posts can be reported, removed, or moderated by users\nwith the right permission. Reactions are tallied per post and exposed via a\ndedicated endpoint."
+  },
+  {
+    "name": "PostUserReaction",
+    "description": "Resource 'PostUserReaction' operations."
   },
   {
     "name": "Product",
@@ -309,7 +333,7 @@
   },
   {
     "name": "Project",
-    "description": "A team workspace — a working group, a campaign, a one-off initiative. Owns\nits members, tasks, drive folder, and discussion namespace. Lifecycle is\nopen-ended — projects stay around until explicitly deleted."
+    "description": "A team workspace — a working group, a campaign, a one-off initiative. Owns\nits members, tasks, statuses, task types, goals and objectives. Lifecycle is\nopen-ended — projects stay around until explicitly deleted.\n\nAccess is role-based. Every person (and every group) on a project holds one\nof four fixed roles: `admin` (settings, people, every task), `member`\n(create and edit every task), `contributor` (create tasks, edit and delete\ntheir own) and `viewer` (read only). The owner, tenant admins and HR are\nalways Admin. `myRole` and `roleCapabilities` on a single project say what\nthe caller may do. A project set to `contributorScope: assigned` shows a\nContributor only the tasks they created or are assigned to.\n\nEach project has a `taskKey` (2–6 letters or digits, unique per tenant) that\nprefixes the task references, for example `ORG-145`."
   },
   {
     "name": "QuizAnswer",
@@ -334,6 +358,14 @@
   {
     "name": "Region",
     "description": "Resource 'Region' operations."
+  },
+  {
+    "name": "ReportDefinition",
+    "description": "A saved, editable custom report: a root entity plus the query DSL (selected\nfields + filter conditions + ordering) that {@see App\\Service\\NaturalQuery\\QueryCompiler}\nconsumes to produce rows. Tenant-isolated; created/updated/downloaded actions\nare audit-logged via {@see App\\Entity\\Log}."
+  },
+  {
+    "name": "ReportExportJob",
+    "description": "One asynchronous download run of a {@see ReportDefinition}. Modeled on\n{@see Import}: carries progress (totalRows/processedRows) so the frontend can\nrender a live progress popup (via Mercure push or polling this record), and the\nS3 object name of the finished file for presigned download-link regeneration."
   },
   {
     "name": "ResignationRequest",
@@ -361,11 +393,31 @@
   },
   {
     "name": "Task",
-    "description": "A to-do item — usually inside a Project, but standalone tasks are\nsupported. Carries assignee, due date, status, and a comment thread.\nMulti-assignee tasks fan out per user."
+    "description": "A unit of work inside a Project — a task always belongs to one. Carries\nassignees, a status, a type, a priority, start and due dates, a checklist,\nblockers and a comment thread. Multi-assignee tasks fan out per user.\n\n`number` and `reference` (`ORG-145`, built from the project's `taskKey`) are\nassigned on creation and never reused. Priority runs 1–4: Urgent, High,\nMedium, Low. Tasks have a manual order inside the project; `POST\n/tasks/{uuid}/move` places one before or after another. What a caller may do\nwith a task follows their role on the project (TASK_VIEW, TASK_CREATE,\nTASK_EDIT, TASK_DELETE, TASK_COMMENT)."
   },
   {
     "name": "TaskAssignee",
     "description": "Resource 'TaskAssignee' operations."
+  },
+  {
+    "name": "Tenant",
+    "description": "Resource 'Tenant' operations."
+  },
+  {
+    "name": "TenantSenderDomain",
+    "description": "A domain a tenant may send newsletters from, beyond the one its custom-domain\nsetup verifies. One SES identity per row, and one row per domain across all\ntenants: SES identities are account-wide."
+  },
+  {
+    "name": "TenantTermRename",
+    "description": "One tenant's rename of one platform concept (terminology design §4.2 / §4.3).\n\nHolds the review state and the approved output. It never holds rendered text: setting_label on Tenant is\nmaterialised from the active (non-reverted) renames plus the manual layer. UI translation keys only.\nRevert keeps the row (revertedAt set) so the admin can see what was undone and re-apply later; the\napplier enforces one active row per (tenant, term) — a UNIQUE key cannot, because NULL revertedAt rows\ndo not collide in MySQL."
+  },
+  {
+    "name": "TimelineEvent",
+    "description": "Read-only projection of one profile activity event. Never persisted.\nEmitted by ProfileTimelineProvider; serialized via the `timeline_read` group."
+  },
+  {
+    "name": "TimelineActor",
+    "description": "Read-only projection of one distinct actor present in a profile timeline\n(a note author or a Log owner). Never persisted. Emitted by\nProfileTimelineActorsProvider; serialized via the `timeline_actor_read` group."
   },
   {
     "name": "Topic",
@@ -408,6 +460,10 @@
     "description": "Resource 'UserApiToken' operations."
   },
   {
+    "name": "UserBlock",
+    "description": "A one-way block: $blocker no longer sees content authored by $blocked.\n\nMirrors UserFollowDiscussion (the other Discuss-module join entity): integer\nidentifier, no uuid, so the resource IRIs match /posts/{id} and the rest of\nthe module."
+  },
+  {
     "name": "UserConnection",
     "description": "A peer-to-peer relationship between two Users in the same tenant — the\n\"follow\" / \"friend\" graph that powers the member directory's social\nfeatures. Lifecycle: `PENDING` (request sent) → `ACCEPTED` (mutual) or\nrejected (deleted). Both sides can list incoming, outgoing, and accepted\nconnections."
   },
@@ -420,8 +476,20 @@
     "description": "Resource 'UserListLink' operations."
   },
   {
+    "name": "UserNote",
+    "description": "A single, attributed note left on a User by HR/Financial staff. Mirrors\nContactNote: an append-style thread where each entry records its author and\ntimestamps.\n\nUnlike ContactNote there is no legacy blob to migrate, but $author stays\nnullable so a deleted staff account (onDelete SET NULL) does not take the\nnote text with it.\n\nNotes are NOT serialized into `user_read`: that group is served on the plain\nprofile GET, the user list and self-profile-update, so embedding them would\nexpose staff notes to the subject and to peers. They are read only through\nthe UserNote collection, gated by UserNoteCollectionExtension.\n\nTenant is mapped explicitly (not delegated to the subject user) because\nUserNote is an API Platform resource: the tenant-isolation Doctrine\nextensions emit `WHERE o.tenant = :tenant`, which requires a real column."
+  },
+  {
+    "name": "UserOption",
+    "description": "Resource 'UserOption' operations."
+  },
+  {
     "name": "UserRole",
     "description": "A role assignment that grants a User permissions within a specific Unit\n(local center, role group, project, or the whole tenant). The same User can\nhold many UserRoles across different units. Creating or deleting a UserRole\nis how admins promote, demote, or reorganize the team. See the\n[Permissions](https://orgo.space/docs/platform/permissions) doc for the\ndomain × scope matrix."
+  },
+  {
+    "name": "UserTypeRegistrationForm",
+    "description": "Resource 'UserTypeRegistrationForm' operations."
   },
   {
     "name": "UserUnitRoleGroup",
@@ -460,6 +528,18 @@
     "description": "A registered HTTP endpoint that receives event notifications from Orgo.\nSubscribers pick which event types they care about (`user.created`,\n`product_payment.created`, etc. — see\n[Webhooks](https://orgo.space/docs/api-reference/concepts/webhooks)),\noptionally set a secret for signature verification, and get a delivery-\nlog endpoint for debugging. Test-firing a subscription helps verify\nend-to-end connectivity before going live."
   },
   {
+    "name": "WebsiteArticle",
+    "description": "A news article: a page with a date. The body is the same block list through\nthe same sanitizer, so everything the section vocabulary can express is\navailable in one. `publishedAt` is the article's own date — carry the\nsource's date when migrating, or a decade of work looks like it happened\nthis afternoon. A date in the future schedules it: the public index filters\non the date, so it stays unseen until then."
+  },
+  {
+    "name": "WebsiteMenuItem",
+    "description": "One entry in the website's header or footer menu, pointing at a page, an\narticle, or an external address. Menus are ordered;\n`POST /api/v1/website-menu/reorder` moves entries. An import that carries\nmenus replaces them wholesale; one that does not leaves them untouched."
+  },
+  {
+    "name": "WebsitePage",
+    "description": "One page of the public website: a slug, SEO metadata, a status, and an\nordered list of section blocks drawn from the vocabulary in\n`GET /api/v1/website-schema`. Blocks are sanitized on save — anything the\nvocabulary does not recognise is dropped, so read the stored page back\nrather than assuming the payload survived. Prefer\n`PUT /api/v1/website-page/{slug}` for authoring; this CRUD surface is what\nthe builder UI uses."
+  },
+  {
     "name": "Widget",
     "description": "An embeddable subscription / signup widget that lives inside a Newsletter\nor on an external page. Captures Contacts (with their newsletter-opt-in\nstate) and feeds them into the audience pool. Has its own subscribers\nlisting and public render endpoint."
   },
@@ -472,19 +552,15 @@
     "description": "Resource 'WorkflowExecution' operations."
   },
   {
-    "name": "WebsiteArticle",
-    "description": "One article on a tenant's public website: news, an update, a story.\n\nEvery organisation this builder is meant to hold publishes these. All four\nreference sites carry a news index and article pages, and until now the\nbuilder had no answer: an admin could make a page per article, which is a\npage list nobody can maintain past a dozen, and a \"latest news\" row that\nwould have to be rebuilt by hand every time.\n\nThis is deliberately not App\\Entity\\Post. That is the members' feed - written\nby anyone, moderated, reacted to, and scoped to what a member may see. An\narticle is editorial: written by an admin, addressed to the public, and part\nof the site rather than of the community. Sharing a table would mean every\nquery for one carried the other's rules.\n\nThe body is the same block list a page has, through the same sanitizer, so\neverything the catalogue can express is available in an article - and an\nagent that has learned the block vocabulary already knows how to write one."
-  },
-  {
-    "name": "WebsiteMenuItem",
-    "description": "One entry of a tenant's website header menu, header buttons or footer menu.\n\nSelf-referencing for submenus, but only one level deep: a child cannot\nitself be a parent. The depth rule is enforced in WebsiteMenuService, not\nhere, so the violation surfaces as a 422 on the request that caused it\nrather than as an exception during flush.\n\nThe header action buttons (HEADER_ACTIONS) are the same thing as a menu\nentry - a label pointing somewhere - drawn as a pill instead of a text link,\nso they reuse this table rather than living in a parallel structure."
-  },
-  {
-    "name": "WebsitePage",
-    "description": "One page of a tenant's public website.\n\nThe page body is a JSON list of blocks rather than a rows-in-a-table tree:\na page is always read and written whole, never a block at a time, so a\nchild table would buy ordering and integrity we already enforce in\nWebsiteBlockSanitizer while costing a join on every public page view.\n\nNothing here is trusted at render time - blocks pass through\nWebsiteBlockSanitizer on write, which is the only writer of this column."
-  },
-  {
     "name": "Website",
-    "description": "The website builder: a tenant's public site - pages, news articles, both menus, redirects,\ndesign settings and the media on it - authored as documents rather than rows.\n\nStart with two calls, in this order, before composing anything:\n\n  GET /api/v1/website-guide    the workflow. What to produce, in what order, and the two\n                               places to stop and ask a person. Markdown, written for an agent.\n  GET /api/v1/website-schema   the vocabulary. Every section type with its intent and one\n                               valid example, every enum, and which system blocks this tenant\n                               may use. Generated from the sanitizer that validates the write,\n                               so it cannot drift from what a save accepts.\n\nTwo shapes of work. A whole site - a migration from another platform - goes through\n`/website-snapshot` (read) and `/website-import` (dry-run, then apply, in one transaction).\nA single change goes through `PUT /website-page/{slug}` or `PUT /website-article/{slug}`,\nboth upserts by slug, so re-running a script converges instead of duplicating.\n\nImages are never URLs in a block: `POST /website-media/import` fetches one and returns the\nfilename the block stores. Nothing here publishes - imported pages land as drafts and\n`/website-publish` is a separate, deliberate call. Every write is preceded by a snapshot and\n`/website-restore/{uuid}` puts the site back.\n\nRequires ADMIN_TENANT and the website module enabled for the tenant."
+    "description": "The tenant's public website: pages and news articles built from a fixed\nvocabulary of sections, plus both menus, redirects, design settings and\nmedia. Start at `GET /api/v1/website-guide` (the process — what to produce,\nin what order, and where to stop and ask a person) and\n`GET /api/v1/website-schema` (the vocabulary — every section type with its\nintent and one valid example). Both are generated from the code that\nvalidates the writes, so they cannot drift from what a save accepts.\n\nA whole site moves through `GET /website-snapshot` (read) and\n`POST /website-import` (dry-run, then apply, in one transaction); a single\nchange goes through `PUT /website-page/{slug}` or\n`PUT /website-article/{slug}`. Images are never URLs in a block —\n`POST /website-media/import` fetches one and returns the filename the block\nstores. Nothing here puts a site in front of visitors: an import sets page\nstatuses and leaves the live switch alone, and `POST /website-publish` is a\nseparate, deliberate call. Every write takes a snapshot first, and\n`POST /website-restore/{uuid}` puts the site back."
+  },
+  {
+    "name": "WorkspaceSettings",
+    "description": "The workspace's module settings: which modules are on (events, fees, groups, voting...) and how\neach behaves - who may post, which emails go out, how membership fees run. The same switches\nan admin sees under Settings > Modules.\n\nRead first, then change only what the person asked for:\n\n  GET   /api/v1/workspace-settings            every module: what it is and its current values\n  GET   /api/v1/workspace-settings/{module}   one module, with what each setting does, its type,\n                                             allowed values, default and side effects\n  PATCH /api/v1/workspace-settings/{module}   send only the settings that change; the rest are\n                                             left as they are\n\nA setting marked `confirm` reaches money, members' data or how people sign in: send the PATCH\nwith ?dryRun=true first, tell the person what will change (the response lists the changes and\ntheir side effects), and apply only when they agree. A dry run saves nothing.\n\nSettings marked tier `staff` are switched by Orgo and refused here; tier `system` settings are\nwritten by the platform itself. Every change is recorded in the workspace's activity log under\nthe admin's name. Requires a workspace administrator."
+  },
+  {
+    "name": "WorkspaceForms",
+    "description": "The workspace's own forms: the sign-up form (register), the member profile form (profile), the\nmembership application form (adhesion) and the referral questions (referral). The same forms an\nadmin builds under Settings > Forms.\n\n  GET   /api/v1/workspace-forms          every form with its fields in order\n  GET   /api/v1/workspace-forms/{form}   one form, plus the standard and custom fields that can be added\n  PATCH /api/v1/workspace-forms/{form}   `fields`: the whole new list in display order (read it, change\n                                         it, send it back); `texts`: only the texts that change\n\nA field is {\"key\": \"phoneNumber\", \"mandatory\": true} for a built-in field, or {\"customFieldId\": 12,\n\"mandatory\": false} for a custom field (create one first with POST /api/v1/custom_fields,\ndiscriminator profile). On the profile form a custom field can be \"immutable\": members fill it in\nonce. Send ?dryRun=true to see the result without saving. Each user type can have its own sign-up\nform instead of the workspace's: /api/v1/user_type_registration_forms. Every change is recorded in\nthe workspace's activity log. Requires a workspace administrator."
   }
 ]
