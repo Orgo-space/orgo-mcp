@@ -129,6 +129,29 @@ export class OpenApiIndex {
     return this.byPathMethod.get(pathMethodKey(method, path));
   }
 
+  /**
+   * The catalog template for a path: the path itself when it is one, else the
+   * template a concrete path fills in (/api/v1/tasks/42 -> /api/v1/tasks/{id}).
+   * With several candidates the fewest placeholders win, so a literal segment
+   * beats a parameter.
+   */
+  templateFor(method: string, path: string): string | undefined {
+    if (this.findOperation(method, path)) return path;
+    if (path.includes('{')) return undefined;
+    const m = method.toUpperCase();
+    let best: { path: string; params: number } | undefined;
+    for (const e of this.endpoints) {
+      if (e.method !== m || !e.path.includes('{')) continue;
+      const pattern = new RegExp(
+        '^' + e.path.split(/\{[^}]+\}/).map((part) => part.replace(/[.*+?^$()|[\]\\]/g, '\\$&')).join('[^/]+') + '$',
+      );
+      if (!pattern.test(path)) continue;
+      const params = (e.path.match(/\{/g) ?? []).length;
+      if (!best || params < best.params) best = { path: e.path, params };
+    }
+    return best?.path;
+  }
+
   findById(operationId: string): { method: string; path: string; op: Operation } | undefined {
     return this.byId.get(operationId);
   }

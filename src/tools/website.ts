@@ -20,10 +20,10 @@
 
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { OrgoClient } from '../lib/client.js';
-import { textResult } from './shared.js';
+import type { Workspaces } from '../lib/workspaces.js';
+import { inWorkspace, textResult, workspaceArg } from './shared.js';
 
-export function registerWebsiteTools(server: McpServer, client: OrgoClient) {
+export function registerWebsiteTools(server: McpServer, workspaces: Workspaces) {
   server.registerTool(
     'website_guide',
     {
@@ -44,43 +44,45 @@ export function registerWebsiteTools(server: McpServer, client: OrgoClient) {
           .describe(
             'Also return the block vocabulary (GET /api/v1/website-schema). Several KB. Required before composing blocks; skip it if you only need the process.',
           ),
+        ...workspaceArg(workspaces),
       },
     },
-    async ({ includeSchema }) => {
-      const guide = await client.call({
-        method: 'GET',
-        path: '/api/v1/website-guide',
-        accept: 'text/markdown',
-      });
-
-      if (!guide.ok) {
-        return textResult(explainFailure(guide.status, guide.body), true);
-      }
-
-      const parts = [
-        typeof guide.body === 'string' ? guide.body : JSON.stringify(guide.body),
-      ];
-
-      if (includeSchema) {
-        const schema = await client.call({
+    async ({ includeSchema, workspace }) =>
+      inWorkspace(workspaces, workspace, false, async ({ client }) => {
+        const guide = await client.call({
           method: 'GET',
-          path: '/api/v1/website-schema',
-          accept: 'application/json',
+          path: '/api/v1/website-guide',
+          accept: 'text/markdown',
         });
-        parts.push(
-          schema.ok
-            ? `\n\n---\n\n# The block vocabulary (GET /api/v1/website-schema)\n\n\`\`\`json\n${JSON.stringify(schema.body, null, 2)}\n\`\`\``
-            : `\n\n---\n\nThe block vocabulary could not be read: ${explainFailure(schema.status, schema.body)}`,
-        );
-      } else {
-        parts.push(
-          '\n\n---\n\nCall this tool again with `includeSchema: true` before composing any block — ' +
-            'the vocabulary is what the sanitizer accepts, and guessing at it costs a round of 422s.',
-        );
-      }
 
-      return textResult(parts.join(''));
-    },
+        if (!guide.ok) {
+          return textResult(explainFailure(guide.status, guide.body), true);
+        }
+
+        const parts = [
+          typeof guide.body === 'string' ? guide.body : JSON.stringify(guide.body),
+        ];
+
+        if (includeSchema) {
+          const schema = await client.call({
+            method: 'GET',
+            path: '/api/v1/website-schema',
+            accept: 'application/json',
+          });
+          parts.push(
+            schema.ok
+              ? `\n\n---\n\n# The block vocabulary (GET /api/v1/website-schema)\n\n\`\`\`json\n${JSON.stringify(schema.body, null, 2)}\n\`\`\``
+              : `\n\n---\n\nThe block vocabulary could not be read: ${explainFailure(schema.status, schema.body)}`,
+          );
+        } else {
+          parts.push(
+            '\n\n---\n\nCall this tool again with `includeSchema: true` before composing any block — ' +
+              'the vocabulary is what the sanitizer accepts, and guessing at it costs a round of 422s.',
+          );
+        }
+
+        return textResult(parts.join(''));
+      }),
   );
 }
 
