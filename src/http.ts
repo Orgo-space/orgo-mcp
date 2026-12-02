@@ -53,7 +53,7 @@ declare module 'express-serve-static-core' {
 const PORT = Number(process.env.PORT ?? 3333);
 const HOST = process.env.HOST ?? '0.0.0.0';
 const ORGO_AUTH_BASE_URL = (process.env.ORGO_AUTH_BASE_URL ?? 'https://app.orgo.space').replace(/\/$/, '');
-const SCOPES = (process.env.ORGO_OAUTH_SCOPES ?? 'profile email groups roles').trim().split(/\s+/);
+const SCOPES = (process.env.ORGO_OAUTH_SCOPES ?? 'profile email groups roles members events financial communications read_only full_access').trim().split(/\s+/);
 const REQUEST_TIMEOUT_MS = Number(process.env.ORGO_TIMEOUT_MS ?? 30_000);
 const TRUST_PROXY_HOPS = Number(process.env.ORGO_TRUST_PROXY_HOPS ?? 1);
 // Protocol used for OUTBOUND API calls to {tenantHost}/api/v1/*. Always https
