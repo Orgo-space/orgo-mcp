@@ -21,7 +21,8 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Workspaces } from '../lib/workspaces.js';
-import { inWorkspace, jsonResult, workspaceArg } from './shared.js';
+import { jsonResult } from './shared.js';
+import { inWorkspace, workspaceArg } from './workspace-args.js';
 
 export function registerAuthTools(server: McpServer, workspaces: Workspaces) {
   server.registerTool(
