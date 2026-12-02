@@ -15,14 +15,15 @@
  *
  * These do NOT mutate the in-process auth (the env-configured token stays).
  * They return the issued tokens so the user can store them and reconfigure.
+ * In profile mode only whoami is registered: sign-in there is `orgo login`.
  */
 
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { OrgoClient } from '../lib/client.js';
-import { jsonResult, textResult } from './shared.js';
+import type { Workspaces } from '../lib/workspaces.js';
+import { inWorkspace, jsonResult, workspaceArg } from './shared.js';
 
-export function registerAuthTools(server: McpServer, client: OrgoClient) {
+export function registerAuthTools(server: McpServer, workspaces: Workspaces) {
   server.registerTool(
     'whoami',
     {
@@ -30,13 +31,17 @@ export function registerAuthTools(server: McpServer, client: OrgoClient) {
       description:
         'Calls GET /api/v1/me to identify the user the configured auth credentials belong to. ' +
         'Useful as a connection probe and to confirm tenant context.',
-      inputSchema: {},
+      inputSchema: { ...workspaceArg(workspaces) },
     },
-    async () => {
-      const res = await client.call({ method: 'GET', path: '/api/v1/me' });
-      return jsonResult({ status: res.status, ok: res.ok, body: res.body });
-    },
+    async ({ workspace }) =>
+      inWorkspace(workspaces, workspace, false, async ({ client }) => {
+        const res = await client.call({ method: 'GET', path: '/api/v1/me' });
+        return jsonResult({ status: res.status, ok: res.ok, body: res.body });
+      }),
   );
+
+  if (workspaces.multi) return;
+  const client = () => workspaces.resolve(undefined, { write: false }).then((t) => t.client);
 
   server.registerTool(
     'login',
@@ -52,7 +57,7 @@ export function registerAuthTools(server: McpServer, client: OrgoClient) {
       },
     },
     async ({ username, password }) => {
-      const res = await client.call({
+      const res = await (await client()).call({
         method: 'POST',
         path: '/api/v1/login',
         body: { username, password },
@@ -75,7 +80,7 @@ export function registerAuthTools(server: McpServer, client: OrgoClient) {
       },
     },
     async ({ email }) => {
-      const res = await client.call({
+      const res = await (await client()).call({
         method: 'POST',
         path: '/api/v1/request-login-otp',
         body: { email },
@@ -99,7 +104,7 @@ export function registerAuthTools(server: McpServer, client: OrgoClient) {
       },
     },
     async ({ email, otp }) => {
-      const res = await client.call({
+      const res = await (await client()).call({
         method: 'POST',
         path: '/api/v1/verify-login-otp',
         body: { email, otp },
@@ -122,7 +127,7 @@ export function registerAuthTools(server: McpServer, client: OrgoClient) {
       },
     },
     async ({ refresh_token }) => {
-      const res = await client.call({
+      const res = await (await client()).call({
         method: 'POST',
         path: '/api/v1/token/refresh',
         body: { refresh_token },

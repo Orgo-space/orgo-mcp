@@ -15,10 +15,11 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { OpenApiIndex } from '../lib/openapi.js';
-import type { OrgoClient } from '../lib/client.js';
-import { jsonResult, textResult } from './shared.js';
+import type { Workspaces } from '../lib/workspaces.js';
+import { confirmationNeeded, irreversibleEffect } from '../lib/irreversible.js';
+import { inWorkspace, jsonResult, textResult, workspaceArg } from './shared.js';
 
-export function registerInvokeTool(server: McpServer, index: OpenApiIndex, client: OrgoClient) {
+export function registerInvokeTool(server: McpServer, index: OpenApiIndex, workspaces: Workspaces) {
   server.registerTool(
     'call_endpoint',
     {
@@ -30,7 +31,11 @@ export function registerInvokeTool(server: McpServer, index: OpenApiIndex, clien
         'Query parameters support arrays (serialized as field[]=a&field[]=b for OR-filters) and ' +
         'date ranges via API Platform syntax (e.g. `startDate[after]=2026-01-01`). ' +
         'PATCH requests are sent with `application/merge-patch+json` by default. ' +
-        'Non-2xx responses are returned as structured errors with the violation list (422) — recover, do not retry blindly.',
+        'Non-2xx responses are returned as structured errors with the violation list (422) — recover, do not retry blindly.' +
+        (workspaces.multi
+          ? ' Name the `workspace` (list_workspaces); writes require it while several are signed in. ' +
+            'Operations that cannot be undone are refused until repeated with `confirm: true`, which you send only after the person said yes.'
+          : ''),
       inputSchema: {
         method: z
           .enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
@@ -69,60 +74,99 @@ export function registerInvokeTool(server: McpServer, index: OpenApiIndex, clien
           .string()
           .optional()
           .describe('Override request Content-Type. Defaults: application/merge-patch+json for PATCH, application/ld+json otherwise.'),
+        ...workspaceArg(workspaces),
+        ...confirmArg(workspaces),
       },
     },
-    async ({ method, path, pathParams, query, body, accept, contentType }) => {
-      const realized = realizePath(path, pathParams);
-      if (realized.startsWith('__error:')) {
-        return textResult(realized.slice('__error:'.length), true);
-      }
+    async ({ method, path, pathParams, query, body, accept, contentType, workspace, confirm }) => {
+      const prepared = prepareCall(index, method, path, pathParams);
+      if (!prepared.ok) return textResult(prepared.message, true);
 
-      // Validate against the catalog so hallucinated paths fail loud.
-      const known = index.findOperation(method, path);
-      if (!known) {
-        const candidates = index.searchEndpoints({ query: path, limit: 5 });
-        return textResult(
-          `Unknown endpoint ${method} ${path}. ` +
-            `Use list_endpoints to discover the real endpoint. ` +
-            `Closest matches:\n${candidates.map((c) => `  ${c.method} ${c.path} — ${c.summary}`).join('\n') || '  (none)'}`,
-          true,
-        );
-      }
+      return inWorkspace(workspaces, workspace, method !== 'GET', async (target) => {
+        const effect = workspaces.multi ? irreversibleEffect(method, prepared.template) : null;
+        if (effect && !confirm) {
+          return textResult(
+            confirmationNeeded({ method, path: prepared.realized, effect, workspace: target.name, host: target.host, how: '`confirm: true`' }),
+            true,
+          );
+        }
 
-      const queryNormalized = normalizeQuery(query);
-      const res = await client.call({
-        method,
-        path: realized,
-        query: queryNormalized,
-        body: body as unknown,
-        accept,
-        contentType,
+        const queryNormalized = normalizeQuery(query);
+        const res = await target.client.call({
+          method,
+          path: prepared.realized,
+          query: queryNormalized,
+          body: body as unknown,
+          accept,
+          contentType,
+        });
+
+        const summary = {
+          ...(workspaces.multi ? { workspace: { name: target.name, host: target.host } } : {}),
+          request: { method, path: prepared.realized, query: queryNormalized, hasBody: body !== undefined },
+          response: {
+            status: res.status,
+            statusText: res.statusText,
+            ok: res.ok,
+            headers: pickHeaders(res.headers),
+            body: res.body,
+          },
+        };
+        return jsonResult(summary);
       });
-
-      const summary = {
-        request: { method, path: realized, query: queryNormalized, hasBody: body !== undefined },
-        response: {
-          status: res.status,
-          statusText: res.statusText,
-          ok: res.ok,
-          headers: pickHeaders(res.headers),
-          body: res.body,
-        },
-      };
-      return jsonResult(summary);
     },
   );
 }
 
-function realizePath(path: string, params?: Record<string, string | number>): string {
-  if (!path.includes('{')) return path;
-  return path.replace(/\{([^}]+)\}/g, (_, name: string) => {
-    const v = params?.[name];
-    if (v === undefined || v === null || v === '') {
-      return `__error:Missing path parameter "${name}" for path ${path}.`;
-    }
-    return encodeURIComponent(String(v));
+const confirmArgs = {
+  confirm: z
+    .boolean()
+    .optional()
+    .describe('Set only after the person agreed to an operation that cannot be undone, which the first attempt refused and described.'),
+};
+
+function confirmArg(workspaces: Workspaces): typeof confirmArgs {
+  return (workspaces.multi ? confirmArgs : {}) as typeof confirmArgs;
+}
+
+export type PreparedCall = { ok: true; template: string; realized: string } | { ok: false; message: string };
+
+/**
+ * Checks a call against the catalog so hallucinated paths fail loud, and
+ * returns the catalog template (for rules keyed on it) with the path to send.
+ * Accepts a template with `pathParams` or a concrete path.
+ */
+export function prepareCall(
+  index: OpenApiIndex,
+  method: string,
+  path: string,
+  pathParams?: Record<string, string | number>,
+): PreparedCall {
+  const template = index.templateFor(method, path);
+  if (!template) {
+    const candidates = index.searchEndpoints({ query: path, limit: 5 });
+    return {
+      ok: false,
+      message:
+        `Unknown endpoint ${method} ${path}. ` +
+        `Use list_endpoints to discover the real endpoint. ` +
+        `Closest matches:\n${candidates.map((c) => `  ${c.method} ${c.path} — ${c.summary}`).join('\n') || '  (none)'}`,
+    };
+  }
+  if (template !== path) return { ok: true, template, realized: path };
+
+  const missing = [...template.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]).filter((n) => {
+    const v = pathParams?.[n];
+    return v === undefined || v === null || v === '';
   });
+  if (missing.length) {
+    return { ok: false, message: `Missing path parameter "${missing[0]}" for path ${template}.` };
+  }
+  return { ok: true, template, realized: realizePath(template, pathParams) };
+}
+
+function realizePath(path: string, params?: Record<string, string | number>): string {
+  return path.replace(/\{([^}]+)\}/g, (_, name: string) => encodeURIComponent(String(params?.[name])));
 }
 
 function normalizeQuery(

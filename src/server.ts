@@ -13,20 +13,27 @@ import { registerDiscoveryTools } from './tools/discovery.js';
 import { registerInvokeTool } from './tools/invoke.js';
 import { registerAuthTools } from './tools/auth.js';
 import { registerWebsiteTools } from './tools/website.js';
+import { registerWorkspaceTools } from './tools/workspaces.js';
+import { ProfileWorkspaces, SingleWorkspace, type Workspaces } from './lib/workspaces.js';
+import { AGENT_GUIDE } from './guide.js';
 import { registerDocResources } from './resources/docs.js';
 import { registerWebsiteResources } from './resources/website.js';
 import { registerPrompts } from './prompts/index.js';
 import { VERSION } from './lib/version.js';
 
 export interface BuildOptions {
-  config: OrgoConfig;
+  /** Env mode: the one tenant. Not needed when `workspaces` is given. */
+  config?: OrgoConfig;
   /** Optional client override (e.g. a per-session client in HTTP mode). */
   client?: OrgoClient;
+  /** Profile mode: every workspace signed in with `orgo login`. */
+  workspaces?: Workspaces;
 }
 
-export function buildServer({ config, client }: BuildOptions): McpServer {
+export function buildServer({ config, client, workspaces }: BuildOptions): McpServer {
   const index = new OpenApiIndex();
-  const httpClient = client ?? new OrgoClient(config);
+  if (!workspaces && !config) throw new Error('buildServer needs a config or workspaces.');
+  const targets = workspaces ?? new SingleWorkspace(config!.tenantHost, client ?? new OrgoClient(config!));
 
   const server = new McpServer(
     {
@@ -56,16 +63,19 @@ export function buildServer({ config, client }: BuildOptions): McpServer {
         `from this tenant. Nothing there puts a site in front of visitors by itself: an import sets page ` +
         `statuses and leaves the live switch alone, and publishing is a ` +
         `separate call that is the person's decision.\n\n` +
-        `Tenant context: ${config.tenantHost}. All calls hit this host.`,
+        (targets instanceof ProfileWorkspaces
+          ? `Workspaces: this server reaches every Orgo workspace signed in on this machine; list_workspaces names them.\n\n${AGENT_GUIDE}`
+          : `Tenant context: ${config!.tenantHost}. All calls hit this host.`),
     },
   );
 
   registerDiscoveryTools(server, index);
-  registerInvokeTool(server, index, httpClient);
-  registerAuthTools(server, httpClient);
-  registerWebsiteTools(server, httpClient);
+  registerInvokeTool(server, index, targets);
+  registerAuthTools(server, targets);
+  registerWebsiteTools(server, targets);
+  if (targets instanceof ProfileWorkspaces) registerWorkspaceTools(server, targets);
   registerDocResources(server, index);
-  registerWebsiteResources(server, httpClient);
+  registerWebsiteResources(server, targets);
   registerPrompts(server);
 
   return server;

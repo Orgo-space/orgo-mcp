@@ -5,7 +5,8 @@
   "type": "module",
   "bin": {
     "orgo-mcp": "./dist/index.js",
-    "orgo-mcp-http": "./dist/http.js"
+    "orgo-mcp-http": "./dist/http.js",
+    "orgo": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -22,7 +23,7 @@
     "smoke:support": "node scripts/smoke-support.mjs",
     "test": "node --import tsx --test test/*.test.ts",
     "build:copy-data": "node -e \"const{cpSync,rmSync}=require('node:fs');rmSync('dist/data',{recursive:true,force:true});cpSync('src/data','dist/data',{recursive:true});console.log('[build] copied src/data -> dist/data');\"",
-    "build:chmod": "node -e \"const{chmodSync}=require('node:fs');['dist/index.js','dist/http.js'].forEach(f=>chmodSync(f,0o755));console.log('[build] chmod +x bins');\"",
+    "build:chmod": "node -e \"const{chmodSync}=require('node:fs');['dist/index.js','dist/http.js','dist/cli.js'].forEach(f=>chmodSync(f,0o755));console.log('[build] chmod +x bins');\"",
     "build:watch": "tsc --watch",
     "start": "node dist/index.js",
     "dev": "node --import tsx src/index.ts",

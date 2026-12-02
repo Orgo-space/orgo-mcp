@@ -16,9 +16,22 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { OrgoClient } from '../lib/client.js';
+import type { OrgoResponse } from '../lib/client.js';
+import { isWorkspaceProblem, type Workspaces } from '../lib/workspaces.js';
 
-export function registerWebsiteResources(server: McpServer, client: OrgoClient) {
+export function registerWebsiteResources(server: McpServer, workspaces: Workspaces) {
+  // A resource read takes no arguments, so in profile mode it reads the default
+  // workspace (the only one signed in, or ORGO_PROFILE) and otherwise explains.
+  async function get(path: string, accept: string): Promise<OrgoResponse> {
+    try {
+      const { client } = await workspaces.resolve(undefined, { write: false });
+      return await client.call({ method: 'GET', path, accept });
+    } catch (err) {
+      if (!isWorkspaceProblem(err)) throw err;
+      return { status: 0, statusText: '', headers: {}, body: err.message, ok: false };
+    }
+  }
+
   server.registerResource(
     'website-guide',
     'orgo://website/guide',
@@ -29,11 +42,7 @@ export function registerWebsiteResources(server: McpServer, client: OrgoClient) 
       mimeType: 'text/markdown',
     },
     async (uri) => {
-      const res = await client.call({
-        method: 'GET',
-        path: '/api/v1/website-guide',
-        accept: 'text/markdown',
-      });
+      const res = await get('/api/v1/website-guide', 'text/markdown');
       const text = res.ok
         ? String(res.body)
         : `The guide could not be read (${res.status}). It needs a tenant admin credential and the website module enabled.`;
@@ -51,11 +60,7 @@ export function registerWebsiteResources(server: McpServer, client: OrgoClient) 
       mimeType: 'application/json',
     },
     async (uri) => {
-      const res = await client.call({
-        method: 'GET',
-        path: '/api/v1/website-schema',
-        accept: 'application/json',
-      });
+      const res = await get('/api/v1/website-schema', 'application/json');
       const text = res.ok
         ? JSON.stringify(res.body, null, 2)
         : JSON.stringify(

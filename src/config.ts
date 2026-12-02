@@ -43,18 +43,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): OrgoConfig {
     throw new Error(`ORGO_PROTOCOL must be "https" or "http", got "${protocol}".`);
   }
 
-  const timeoutMs = Number(env.ORGO_TIMEOUT_MS ?? 30_000);
-  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    throw new Error(`ORGO_TIMEOUT_MS must be a positive number, got "${env.ORGO_TIMEOUT_MS}".`);
-  }
-
   return {
     tenantHost,
     protocol,
     baseUrl: `${protocol}://${tenantHost}`,
-    timeoutMs,
+    timeoutMs: timeoutFromEnv(env),
     auth: pickAuth(env),
   };
+}
+
+export function timeoutFromEnv(env: NodeJS.ProcessEnv): number {
+  const timeoutMs = Number(env.ORGO_TIMEOUT_MS ?? 30_000);
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new Error(`ORGO_TIMEOUT_MS must be a positive number, got "${env.ORGO_TIMEOUT_MS}".`);
+  }
+  return timeoutMs;
 }
 
 function pickAuth(env: NodeJS.ProcessEnv): AuthConfig {

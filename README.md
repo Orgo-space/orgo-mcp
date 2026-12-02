@@ -172,6 +172,38 @@ This keeps the OAuth bearer tokens tenant-scoped automatically and avoids cross-
 
 ---
 
+## Mode 3 — `orgo` CLI with profiles (any harness, many workspaces)
+
+One profile per workspace, like AWS CLI profiles, for people and for agents in any harness (Claude Code, Codex, Cursor, Gemini CLI, Gru, cron). For workspace administrators (ROLE_ADMIN_TENANT).
+
+```bash
+npm i -g orgo-mcp                 # installs `orgo` next to `orgo-mcp`
+orgo login acme                   # browser opens on acme.orgo.space, you click Approve once
+orgo login --email you@example.org          # lists the workspaces that email belongs to
+orgo login --email you@example.org --all    # and signs in to each, one Approve per workspace
+orgo profiles --check             # exit 1 names any workspace that needs a new sign-in
+orgo call GET /api/v1/tasks --profile acme --query itemsPerPage=10
+orgo keepalive --install          # refresh every 12 hours (launchd / cron) so no profile idles out
+orgo setup-agent                  # adds a two-line pointer to your harnesses' instruction files
+orgo guide                        # the usage rules agents should follow
+```
+
+- **Sign-in**: OAuth with PKCE against the workspace host, scope `full_access`, loopback redirect on 127.0.0.1 ports 47801-47805. A non-admin gets an identity-only grant, which the CLI refuses to store. One OAuth client per machine and Orgo environment; it shows as "Orgo CLI (<hostname>)" under Account settings > Security > Connected apps, where each sign-in can be revoked.
+- **Storage**: `~/.orgo/config.json` holds profile names and hosts only. Tokens go to the macOS Keychain or libsecret, else `~/.orgo/credentials.json` (0600). `ORGO_CREDENTIAL_STORE=file` and `ORGO_CREDENTIALS_FILE` for headless boxes and containers.
+- **Refresh**: access tokens last an hour, refresh tokens 30 days and rotate on each use. A replayed refresh token revokes the grant, so every refresh runs under a per-profile file lock: concurrent sessions are safe.
+- **Workspaces**: with several profiles visible, a write must name its workspace (`--profile`); `ORGO_PROFILE` is a default for reads only. `ORGO_WORKSPACES=acme,beta` limits what a session can see.
+- **Irreversible operations** (newsletter or invitation sends, website publish, any DELETE, refunds and payment cancellations, role grants) exit 3 and describe the effect and workspace until repeated with `--confirm`. This is a soft gate an agent can pass by itself; a server-side approval is planned.
+
+### The MCP server in profile mode
+
+Run `orgo-mcp` without `ORGO_TENANT_HOST` and it serves every signed-in profile: `call_endpoint`, `whoami` and `website_guide` take a `workspace` argument, `call_endpoint` takes `confirm`, and `list_workspaces` names them. The JWT sign-in tools are left out (sign-in is `orgo login`). With `ORGO_TENANT_HOST` set, nothing changes.
+
+```json
+{ "mcpServers": { "orgo": { "command": "npx", "args": ["-y", "orgo-mcp"], "env": { "ORGO_WORKSPACES": "acme,beta" } } } }
+```
+
+---
+
 ## Tools exposed
 
 14 tools across discovery, invocation, the website builder, and auth helpers.
