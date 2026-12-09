@@ -15,6 +15,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { OrgoClient, OrgoResponse } from '../lib/client.js';
 import type { Workspaces } from '../lib/workspaces.js';
 import { textResult } from './shared.js';
+import { DATA_NOTICE } from './invoke.js';
 import { inWorkspace, workspaceArg } from './workspace-args.js';
 
 const JSON_ACCEPT = 'application/json';
@@ -226,7 +227,7 @@ export function registerWebsiteTools(server: McpServer, workspaces: Workspaces) 
         };
         return {
           content: [
-            { type: 'text', text: JSON.stringify(summary) },
+            dataText(summary),
             ...b.images.map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType })),
           ],
         };
@@ -270,7 +271,7 @@ export function registerWebsiteTools(server: McpServer, workspaces: Workspaces) 
         const res = await client.call({ method: 'GET', path: '/api/v1/website-photos', query: { q: query, ...(orientation ? { orientation } : {}), ...(page ? { page } : {}) }, accept: JSON_ACCEPT });
         if (!res.ok) return textResult(explainFailure(res), true);
         const photos = ((res.body as any).photos ?? []) as { id: string; preview: string; [k: string]: unknown }[];
-        const content: CallToolResult['content'] = [{ type: 'text', text: JSON.stringify(photos.map(({ preview: _p, ...rest }) => rest)) }];
+        const content: CallToolResult['content'] = [dataText(photos.map(({ preview: _p, ...rest }) => rest))];
         if (preview) {
           for (const p of photos.slice(0, 6)) {
             const img = await fetchImage(p.preview);
@@ -305,7 +306,7 @@ export function registerWebsiteTools(server: McpServer, workspaces: Workspaces) 
         // An agent that cannot see what it imported picks pictures blind (agent lab, 2026-12-03).
         const src = String((res.body as { src?: string }).src ?? '');
         const img = src ? ((await fetchImage(src.replace(/\.webp$/, '-480.webp'))) ?? (await fetchImage(src))) : null;
-        return { content: [{ type: 'text', text: JSON.stringify(res.body) }, ...(img ? [{ type: 'image' as const, ...img }] : [])] };
+        return { content: [dataText(res.body), ...(img ? [{ type: 'image' as const, ...img }] : [])] };
       }),
   );
 
@@ -386,7 +387,12 @@ async function schemaPart(client: OrgoClient, query: Record<string, string>, hea
 
 /** Compact JSON: these answers are read by a model, and indentation doubles their size. */
 function compact(payload: unknown): CallToolResult {
-  return { content: [{ type: 'text', text: JSON.stringify(payload) }] };
+  return { content: [dataText(payload)] };
+}
+
+/** Page text, article bodies and photo descriptions were written by other people: the same notice call_endpoint puts beside its data. */
+function dataText(data: unknown): { type: 'text'; text: string } {
+  return { type: 'text', text: JSON.stringify({ notice: DATA_NOTICE, data }) };
 }
 
 function list(body: unknown): any[] {
@@ -395,13 +401,38 @@ function list(body: unknown): any[] {
   return (b?.['hydra:member'] ?? b?.member ?? []) as any[];
 }
 
-/** Stock previews and the site's own media, which the API named; anything else is skipped rather than fetched. */
+// The site's own media bucket (S3_URL in every Orgo environment) and Unsplash's previews. The URLs come from
+// API answers, which carry text other people wrote, so any other host is skipped: the MCP box must not become a fetcher.
+const IMAGE_HOSTS = new Set(['orgostatic.s3.eu-central-1.amazonaws.com', 'images.unsplash.com']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 async function fetchImage(url: string): Promise<{ data: string; mimeType: string } | null> {
-  if (!/^https:\/\//.test(url)) return null;
+  let target: URL;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) return null;
-    return { data: Buffer.from(await res.arrayBuffer()).toString('base64'), mimeType: res.headers.get('content-type') ?? 'image/jpeg' };
+    target = new URL(url);
+  } catch {
+    return null;
+  }
+  if (target.protocol !== 'https:' || target.port !== '' || !IMAGE_HOSTS.has(target.hostname)) return null;
+  try {
+    // A redirect could leave the allowed hosts, so it is not followed.
+    const res = await fetch(target, { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
+    const mimeType = (res.headers.get('content-type') ?? '').split(';')[0].trim();
+    if (res.status !== 200 || !mimeType.startsWith('image/') || !res.body) return null;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_IMAGE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    return { data: Buffer.concat(chunks).toString('base64'), mimeType };
   } catch {
     return null;
   }
