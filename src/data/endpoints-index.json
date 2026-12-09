@@ -30,6 +30,16 @@
     "deprecated": false
   },
   {
+    "operationId": "adhesion_preview",
+    "method": "GET",
+    "path": "/api/v1/adhesion/{id}/preview",
+    "tag": "Adhesion",
+    "summary": "Read the adhesion text",
+    "description": "Returns the adhesion text filled in for its member, as a sandboxed HTML page, so it can be read before signing.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "adhesion_send",
     "method": "PATCH",
     "path": "/api/v1/adhesion/{id}/send",
@@ -605,7 +615,7 @@
     "path": "/api/v1/companies/{uuid}/leave",
     "tag": "Company",
     "summary": "Leave a company",
-    "description": "Removes the current user from the company. If the user is the last remaining member, the company is soft-deleted (status set to DELETED) and the user membership is reset. Returns \"companyDeleted\" flag in the response. Requires active company membership.",
+    "description": "Archives the current user's membership (the company can reactivate it). If the user is the last remaining member, the company is soft-deleted (status set to DELETED) and the user membership is reset. Returns \"companyDeleted\" flag in the response. Requires active company membership.",
     "hasBody": true,
     "deprecated": false
   },
@@ -625,7 +635,7 @@
     "path": "/api/v1/companies/{uuid}/members/{userId}",
     "tag": "Company",
     "summary": "Remove member from company",
-    "description": "Removes a user from the company membership. Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role. The user must be an active member of the company.",
+    "description": "Removes a member from the company for good (soft delete): the membership ends, roles are dropped and the member is not listed as archived. Works on an active or an archived member. {userId} is a user id, or a contact id with \"?memberType=contact\". Refused for the last primary contact. Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role.",
     "hasBody": false,
     "deprecated": false
   },
@@ -640,12 +650,32 @@
     "deprecated": false
   },
   {
+    "operationId": "company_archive_member",
+    "method": "POST",
+    "path": "/api/v1/companies/{uuid}/members/{userId}/archive",
+    "tag": "Company",
+    "summary": "Archive a company member",
+    "description": "Ends an active membership so it can be reactivated later: the member frees their seat, loses their roles and the membership the company gave them, and is listed under /companies/{uuid}/members/archived. Send \"memberType\" (\"user\" or \"contact\", defaults to \"user\"). Refused for the last primary contact. Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "company_set_date_joined",
     "method": "PATCH",
     "path": "/api/v1/companies/{uuid}/members/{userId}/date-joined",
     "tag": "Company",
     "summary": "Set member join date",
     "description": "Updates the join date for a company member (user or contact). Send \"dateJoined\" (ISO 8601) and optionally \"memberType\" (\"user\" or \"contact\", defaults to \"user\") in the request body. Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "company_reactivate_member",
+    "method": "POST",
+    "path": "/api/v1/companies/{uuid}/members/{userId}/reactivate",
+    "tag": "Company",
+    "summary": "Reactivate an archived company member",
+    "description": "Brings an archived member back as a member without roles. A primary member needs a free seat and no other primary company. Send \"memberType\" (\"user\" or \"contact\", defaults to \"user\"). Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role.",
     "hasBody": true,
     "deprecated": false
   },
@@ -657,6 +687,16 @@
     "summary": "Set company member role",
     "description": "Toggles a role on a company member (adds if not present, removes if present). Requires the caller to be the company primary contact or a tenant admin. The member must have an active (non-ended) membership. Send \"role\" in the request body.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "company_archived_members",
+    "method": "GET",
+    "path": "/api/v1/companies/{uuid}/members/archived",
+    "tag": "Company",
+    "summary": "List archived company members",
+    "description": "Returns {\"items\", \"total\"}: the company's archived members (ended, not removed), latest first, 50 per \"?page=\". Items have the shape of /company_users. Requires COMPANY_MANAGE_MEMBERS permission or tenant admin role.",
+    "hasBody": false,
     "deprecated": false
   },
   {
@@ -776,6 +816,56 @@
     "tag": "CompanyMedia",
     "summary": "Describe a company gallery image",
     "description": "Sets the image description (alt, up to 200 characters) read by screen readers. Requires COMPANY_EDIT on its company.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_company_roles_get_collection",
+    "method": "GET",
+    "path": "/api/v1/company_roles",
+    "tag": "CompanyRole",
+    "summary": "List company roles",
+    "description": "Returns the roles the current tenant defined for company members (e.g. Delegate, Substitute), in display order. They are labels listed after the system roles and grant no permission. Filtered by tenant automatically.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_company_roles_post",
+    "method": "POST",
+    "path": "/api/v1/company_roles",
+    "tag": "CompanyRole",
+    "summary": "Create a company role",
+    "description": "Creates a company role in the current tenant. The name is unique in the tenant (case-insensitive) and may not be a system role word (PRIMARY, FINANCIAL, REP, MEMBER, ...). Requires ADMIN_TENANT.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_company_roles_id_delete",
+    "method": "DELETE",
+    "path": "/api/v1/company_roles/{id}",
+    "tag": "CompanyRole",
+    "summary": "Delete a company role",
+    "description": "Deletes a company role and removes it from every member holding it. Requires ADMIN_TENANT.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_company_roles_id_get",
+    "method": "GET",
+    "path": "/api/v1/company_roles/{id}",
+    "tag": "CompanyRole",
+    "summary": "Get a company role",
+    "description": "Returns one company role of the current tenant.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_company_roles_id_patch",
+    "method": "PATCH",
+    "path": "/api/v1/company_roles/{id}",
+    "tag": "CompanyRole",
+    "summary": "Update a company role",
+    "description": "Renames, reorders or changes the flags of a company role. Requires ADMIN_TENANT.",
     "hasBody": true,
     "deprecated": false
   },
@@ -3220,16 +3310,6 @@
     "deprecated": false
   },
   {
-    "operationId": "api_fee_payments_id_delete",
-    "method": "DELETE",
-    "path": "/api/v1/fee_payments/{id}",
-    "tag": "FeePayment",
-    "summary": "Delete a fee payment",
-    "description": "Permanently deletes a fee payment batch still waiting for approval, with its payments. An approved batch is refused with 400. Requires ADMIN_LOCAL for the fee payment.",
-    "hasBody": false,
-    "deprecated": false
-  },
-  {
     "operationId": "api_fee_payments_id_get",
     "method": "GET",
     "path": "/api/v1/fee_payments/{id}",
@@ -3245,7 +3325,17 @@
     "path": "/api/v1/fee-payment-approve/{id}",
     "tag": "FeePayment",
     "summary": "Approve a fee payment",
-    "description": "Approves a fee payment batch, setting its status to success. All associated product payments are also marked as successful. For each affected user, recalculates fee validity dates -- using local center fee validity for local center products or tenant-level fee validity otherwise. Deduplicates user processing to avoid N+1 updates. Requires FINANCIAL_LOCAL permission.",
+    "description": "Approves a fee payment batch, setting its status to success. All associated product payments are also marked as successful. For each affected user, recalculates fee validity dates -- using local center fee validity for local center products or tenant-level fee validity otherwise. Deduplicates user processing to avoid N+1 updates. A batch that is not pending (already approved or cancelled) is refused with 400. Requires FINANCIAL_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "fee_payment_cancel",
+    "method": "PATCH",
+    "path": "/api/v1/fee-payment-cancel/{id}",
+    "tag": "FeePayment",
+    "summary": "Cancel a fee payment",
+    "description": "Cancels a fee payment batch still waiting for approval. The batch is kept with status 2 (cancelled) and its product payments become canceled, so they no longer count towards fee validity; each affected member's fee validity dates are recalculated. A batch that is not pending is refused with 400. Batches are never deleted. Requires ADMIN_LOCAL for the fee payment.",
     "hasBody": true,
     "deprecated": false
   },
@@ -3656,6 +3746,16 @@
     "tag": "Identity",
     "summary": "Reject an identity",
     "description": "Rejects an identity verification and sends a rejection notification email to the member. If isAdhesion is true in the payload, also resets the user's adhesion status to NEW and removes the uploaded document media. Marks all related payment identity reminders as sent to prevent further reminder emails.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "remove_document",
+    "method": "POST",
+    "path": "/api/v1/identity/{id}/remove-document",
+    "tag": "Identity",
+    "summary": "Remove one side of an identity document",
+    "description": "Removes the front or the back image of an identity document that is not validated yet. Body: `{\"side\": \"front\"}` or `{\"side\": \"back\"}`. Allowed for the member the identity belongs to, and for HR_ASSISTANT_LOCAL on that member's chapter. A validated identity answers 409.",
     "hasBody": true,
     "deprecated": false
   },
@@ -4845,7 +4945,7 @@
     "path": "/api/v1/posts",
     "tag": "Post",
     "summary": "Create a discussion post",
-    "description": "Creates a new comment on a discussion. Requires the discussion ID in the request body. Sanitizes HTML content, processes media attachments and @mentions (up to 50), sends notifications to mentioned users and discussion followers via async message queue, and auto-follows the discussion for the commenter.",
+    "description": "Creates a new comment on a discussion. Requires the discussion ID in the request body. The content is plain text (markup shows as typed). Processes media attachments and @mentions (up to 50), sends notifications to mentioned users and discussion followers via async message queue, and auto-follows the discussion for the commenter.",
     "hasBody": true,
     "deprecated": false
   },
@@ -5044,8 +5144,8 @@
     "method": "GET",
     "path": "/api/v1/get-showcased-products",
     "tag": "Product",
-    "summary": "List showcased products",
-    "description": "Returns products marked as showcased for the authenticated user, filtered by their roles and local center. Also includes products the user has active subscriptions to. Results are deduplicated by product ID.",
+    "summary": "List subscribed products",
+    "description": "Returns the products the authenticated user holds an active subscription to, deduplicated by product ID.",
     "hasBody": false,
     "deprecated": false
   },
@@ -6535,7 +6635,7 @@
     "path": "/api/v1/tasks/{uuid}/comments",
     "tag": "Task",
     "summary": "Add a comment to a task",
-    "description": "Posts a new top-level comment on a task. Supports HTML content (sanitized) and media attachments. Sends in-app notifications and emails to every assignee and the task creator, except the commenter. Content is sanitized for UTF-8 encoding and XSS prevention.",
+    "description": "Posts a new top-level comment on a task. The content is plain text (markup shows as typed); media attachments are supported. Sends in-app notifications and emails to every assignee and the task creator, except the commenter. Content is sanitized for UTF-8 encoding and XSS prevention.",
     "hasBody": true,
     "deprecated": false
   },
@@ -7375,7 +7475,7 @@
     "path": "/api/v1/users/{id}/new-email",
     "tag": "User",
     "summary": "Change user email",
-    "description": "Changes the email of a user at once. Requires HR_TENANT (ADMIN_TENANT satisfies it); the previous address is told of the change. Validates that the new email is not already registered. The change is logged for audit purposes. A member changing their own email is refused with 400 and uses /request-email-change-otp instead, which confirms both addresses.",
+    "description": "Changes the email of a user at once. Requires HR_TENANT (ADMIN_TENANT satisfies it), or ADMIN_LOCAL held on the member's own chapter (not a parent or sub-chapter) over a member who holds no permissions; the previous address is told of the change. Validates that the new email is not already registered. The change is logged for audit purposes. A member changing their own email is refused with 400 and uses /request-email-change-otp instead, which confirms both addresses.",
     "hasBody": true,
     "deprecated": false
   },
@@ -7995,7 +8095,7 @@
     "path": "/api/v1/votes",
     "tag": "Vote",
     "summary": "Create a vote",
-    "description": "Creates a new vote question within a vote collection. Automatically generates two default options. The vote collection must be in editable state (draft). Requires ownership of the vote collection or HR_LOCAL permission.",
+    "description": "Creates a new vote question within a vote collection. Automatically generates two default options. The vote collection must be in editable state (draft). Requires being the vote collection's owner or a moderator of it, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8025,7 +8125,7 @@
     "path": "/api/v1/votes/{id}",
     "tag": "Vote",
     "summary": "Update a vote",
-    "description": "Updates a vote question. The vote must be in editable state (not locked). For non-general votes, the current user is automatically added as an eligible voter if not already present. Requires ownership or HR_LOCAL permission.",
+    "description": "Updates a vote question. The vote must be in editable state (not locked). For non-general votes, the current user is automatically added as an eligible voter if not already present. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8035,7 +8135,7 @@
     "path": "/api/v1/votes/{id}/reorder-options",
     "tag": "Vote",
     "summary": "Reorder options inside a vote question",
-    "description": "Atomically rewrites the position of every option of this vote question to match the provided id order. Body: `{ \"ids\": [5, 2, 9] }`. All ids must belong to this question. Vote must be editable. Requires ownership or HR_LOCAL.",
+    "description": "Atomically rewrites the position of every option of this vote question to match the provided id order. Body: `{ \"ids\": [5, 2, 9] }`. All ids must belong to this question. Vote must be editable. Requires ownership, being a moderator of the vote collection, or HR_LOCAL.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8125,7 +8225,7 @@
     "path": "/api/v1/vote_collections/{id}",
     "tag": "VoteCollection",
     "summary": "Update a vote collection",
-    "description": "Updates properties of a vote collection such as name, dates, and settings. Requires ownership or HR_LOCAL permission.",
+    "description": "Updates properties of a vote collection such as name, dates, and settings. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8145,7 +8245,7 @@
     "path": "/api/v1/vote_collections/{id}/attributed-export",
     "tag": "VoteCollection",
     "summary": "Export individual (non-anonymous) vote results",
-    "description": "Downloads a CSV with one row per voter (name, email) and one column per question holding that voter's answer(s). For NON-anonymous collections only; rejected with 400 for anonymous ones. Available only after voting is closed. Requires ownership or HR_LOCAL permission.",
+    "description": "Downloads a CSV with one row per voter (name, email) and one column per question holding that voter's answer(s). For NON-anonymous collections only; rejected with 400 for anonymous ones. Available only after voting is closed. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8155,7 +8255,7 @@
     "path": "/api/v1/vote_collections/{id}/attributed-results",
     "tag": "VoteCollection",
     "summary": "Get individual (non-anonymous) vote results",
-    "description": "Returns the per-voter breakdown of who voted for what, for a NON-anonymous vote collection only. Rejected with 400 for anonymous collections (their ballots are structurally unlinkable). Available only after voting is closed. Requires ownership or HR_LOCAL permission.",
+    "description": "Returns the per-voter breakdown of who voted for what, for a NON-anonymous vote collection only. Rejected with 400 for anonymous collections (their ballots are structurally unlinkable). Available only after voting is closed. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8185,7 +8285,7 @@
     "path": "/api/v1/vote_collections/{id}/electorate",
     "tag": "VoteCollection",
     "summary": "List the voters of a company-representatives vote",
-    "description": "For a vote whose electorate is the company voting representatives: until the vote starts, the live list (the voting representative of every active company paid through the start date), recomputed on every read; once it starts, the list frozen at that moment, with each voter's company and has-voted flag. Paginated, 50 per page (?page=). Requires ownership or HR_LOCAL permission.",
+    "description": "For a vote whose electorate is the company voting representatives: until the vote starts, the live list (the voting representative of every active company paid through the start date), recomputed on every read; once it starts, the list frozen at that moment, with each voter's company and has-voted flag. Paginated, 50 per page (?page=). Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8200,6 +8300,26 @@
     "deprecated": false
   },
   {
+    "operationId": "extend",
+    "method": "PATCH",
+    "path": "/api/v1/vote_collections/{id}/extend",
+    "tag": "VoteCollection",
+    "summary": "Extend an open vote by one minute",
+    "description": "Adds 60 seconds to the end time of an open vote collection that has one. A closed vote cannot be extended. Publishes a real-time Mercure update. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "moderators",
+    "method": "PATCH",
+    "path": "/api/v1/vote_collections/{id}/moderators",
+    "tag": "VoteCollection",
+    "summary": "Set the moderators of a vote collection",
+    "description": "Replaces the moderators of a vote collection with the active members of the tenant listed in userIds (an empty list removes them all). A moderator runs the vote as its owner does, except deleting it or changing its moderators, and is not made a voter. Writes one audit log row per moderator added or removed. Requires ownership or HR_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "publish",
     "method": "PATCH",
     "path": "/api/v1/vote_collections/{id}/publish",
@@ -8210,13 +8330,33 @@
     "deprecated": false
   },
   {
+    "operationId": "publish_results",
+    "method": "PATCH",
+    "path": "/api/v1/vote_collections/{id}/publish_results",
+    "tag": "VoteCollection",
+    "summary": "Publish the results of a closed vote",
+    "description": "For a vote collection whose results are published by hand (manualResultsPublishing): makes the results of the closed vote visible to its voters and records when. Rejected while the vote is open or once published. Publishes a real-time Mercure update. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "reorder_questions",
     "method": "PATCH",
     "path": "/api/v1/vote_collections/{id}/reorder-questions",
     "tag": "VoteCollection",
     "summary": "Reorder questions in a vote collection",
-    "description": "Atomically rewrites the position of every question in the collection to match the provided id order. Body: `{ \"ids\": [12, 7, 18] }`. All ids must belong to this collection. Collection must be in editable state. Requires ownership or HR_LOCAL.",
+    "description": "Atomically rewrites the position of every question in the collection to match the provided id order. Body: `{ \"ids\": [12, 7, 18] }`. All ids must belong to this collection. Collection must be in editable state. Requires ownership, being a moderator of the vote collection, or HR_LOCAL.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "vote_report",
+    "method": "GET",
+    "path": "/api/v1/vote_collections/{id}/report",
+    "tag": "VoteCollection",
+    "summary": "Download the PDF report of a closed vote",
+    "description": "Downloads a PDF record of a closed vote: voting window, eligible voters, turnout, quorum, and per question the total for each answer, the valid votes, the majority rule and the outcome. Names no voter, also for non-anonymous votes. Available once the vote is closed and, for a vote whose results are published by hand, published. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
+    "hasBody": false,
     "deprecated": false
   },
   {
@@ -8225,7 +8365,7 @@
     "path": "/api/v1/vote_collections/{id}/share-token",
     "tag": "VoteCollection",
     "summary": "Get or create a vote share token",
-    "description": "Lazily generates an unguessable share token for the vote collection and returns the collection. Idempotent: the token is created once and reused on subsequent calls so the shareable link stays stable. Requires ownership or HR_LOCAL permission.",
+    "description": "Lazily generates an unguessable share token for the vote collection and returns the collection. Idempotent: the token is created once and reused on subsequent calls so the shareable link stays stable. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8235,7 +8375,7 @@
     "path": "/api/v1/vote_collections/{id}/voters",
     "tag": "VoteCollection",
     "summary": "Add several voters to a private vote collection",
-    "description": "Adds up to 50 members of the tenant (userIds) as eligible voters of a private vote collection, skipping members already on the list. Only the owner can add voters, and only while the collection is editable. Returns the number added and the new eligible total.",
+    "description": "Adds up to 50 members of the tenant (userIds) as eligible voters of a private vote collection, skipping members already on the list. Only the owner or a moderator can add voters, and only while the collection is editable. Returns the number added and the new eligible total.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8250,12 +8390,22 @@
     "deprecated": false
   },
   {
+    "operationId": "save_voters_as_list",
+    "method": "POST",
+    "path": "/api/v1/vote_collections/{id}/voters/save-as-list",
+    "tag": "VoteCollection",
+    "summary": "Save the voters of a vote collection as a user list",
+    "description": "Creates an organisation-wide static user list named {\"name\": \"...\"} holding the current voters of the vote collection (deleted members left out), a snapshot that later voter changes do not follow. Returns the list id, name and member count; 400 when the vote has no voters. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission, and the right to manage organisation-wide lists (HR_TENANT or COMMUNICATION_TENANT).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
     "operationId": "api_vote_options_post",
     "method": "POST",
     "path": "/api/v1/vote_options",
     "tag": "VoteOption",
     "summary": "Create a vote option",
-    "description": "Adds a new answer option to a vote question. The vote must be in editable state. Publishes a real-time Mercure update to all connected clients. Requires ownership of the vote collection or HR_LOCAL permission.",
+    "description": "Adds a new answer option to a vote question. The vote must be in editable state. Publishes a real-time Mercure update to all connected clients. Requires being the vote collection's owner or a moderator of it, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8265,7 +8415,7 @@
     "path": "/api/v1/vote_options/{id}",
     "tag": "VoteOption",
     "summary": "Delete a vote option",
-    "description": "Removes an answer option from a vote question. The vote must be in editable state (not open or locked). Publishes a real-time Mercure update. Requires ownership or HR_LOCAL permission.",
+    "description": "Removes an answer option from a vote question. The vote must be in editable state (not open or locked). Publishes a real-time Mercure update. Requires ownership, being a moderator of the vote collection, or HR_LOCAL permission.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8285,7 +8435,7 @@
     "path": "/api/v1/vote_options/{id}",
     "tag": "VoteOption",
     "summary": "Update a vote option",
-    "description": "Updates the title or other properties of a vote option. The vote must be in editable state. Publishes a real-time Mercure update. Requires ownership of the vote collection or HR_LOCAL permission.",
+    "description": "Updates the title or other properties of a vote option. The vote must be in editable state. Publishes a real-time Mercure update. Requires being the vote collection's owner or a moderator of it, or HR_LOCAL permission.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8585,7 +8735,7 @@
     "path": "/api/v1/website-article-categories",
     "tag": "Website",
     "summary": "List the article categories in use",
-    "description": "Every category label the tenant's articles carry, with how many articles carry each. Drafts included.\n\nA category is a free label on the article rather than a record of its own, so this is the only list of them there is - read it before setting one, or you will invent a second spelling of a category that already exists.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Every category label the tenant's articles carry, with how many articles carry each. Drafts included.\n\nA category is a free label on the article rather than a record of its own, so this is the only list of them there is - read it before setting one, or you will invent a second spelling of a category that already exists.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8595,7 +8745,7 @@
     "path": "/api/v1/website-article-categories",
     "tag": "Website",
     "summary": "Rename a category everywhere",
-    "description": "Body: {\"from\": \"Field notes\", \"to\": \"Field work\"}.\n\nRenames the label in the list and on every article carrying it, in one write. To remove one, use DELETE - a half-renamed category is two categories.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Body: {\"from\": \"Field notes\", \"to\": \"Field work\"}.\n\nRenames the label in the list and on every article carrying it, in one write. To remove one, use DELETE - a half-renamed category is two categories.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8605,7 +8755,7 @@
     "path": "/api/v1/website-article-categories",
     "tag": "Website",
     "summary": "Add a category to the list",
-    "description": "Body: {\"name\": \"Field notes\"}.\n\nAdds a label with nothing filed under it yet, which is what lets the first article of a new category choose one. Duplicates differing only in case are refused - that is the whole reason the list is stored rather than derived from the articles.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Body: {\"name\": \"Field notes\"}.\n\nAdds a label with nothing filed under it yet, which is what lets the first article of a new category choose one. Duplicates differing only in case are refused - that is the whole reason the list is stored rather than derived from the articles.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8615,7 +8765,7 @@
     "path": "/api/v1/website-article-categories/{name}",
     "tag": "Website",
     "summary": "Remove a category",
-    "description": "Removes the label from the list and clears it from every article carrying it. The articles stay - it is a label being deleted, not the work filed under it - and the response reports how many were cleared.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Removes the label from the list and clears it from every article carrying it. The articles stay - it is a label being deleted, not the work filed under it - and the response reports how many were cleared.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8625,7 +8775,7 @@
     "path": "/api/v1/website-article/{slug}",
     "tag": "Website",
     "summary": "Create or replace one article by slug",
-    "description": "The same tool as PUT /api/v1/website-page/{slug}, for a news article. An article is a page with a date: the body is the same block list, through the same sanitizer, and everything the section vocabulary can express is available in one.\n\nIdempotent, and the block list is replaced entirely rather than merged. The editorial fields - title, excerpt, category, coverImage, publishedAt, seoTitle, seoDescription - are patched: a key you do not send keeps its stored value, an explicit null clears it. That is what lets the visual editor save a rearranged body without resending the metadata it does not…",
+    "description": "The same tool as PUT /api/v1/website-page/{slug}, for a news article. An article is a page with a date: the body is the same block list, through the same sanitizer, and everything the section vocabulary can express is available in one.\n\nIdempotent, and the block list is replaced entirely rather than merged. The editorial fields - title, excerpt, category, coverImage, publishedAt, seoTitle, seoDescription, authorName, authorImage, tags - are patched: a key you do not send keeps its stored value, an explicit null clears it. That is what lets the visual editor save a rearranged body without rese…",
     "hasBody": true,
     "deprecated": false
   },
@@ -8636,6 +8786,16 @@
     "tag": "Website",
     "summary": "The status of the last static render",
     "description": "Publishing queues a render of the site into files; it happens outside the request, so the publish call can only ever answer \"queued\". This is where you find out whether it finished, and when it did not, why.\n\nReturns the latest build and a short history. `status` is QUEUED, RUNNING, DONE or FAILED. Null before the site has ever been published.\n\nAlso returns what is live, page by page: `pages[].publishState` is LIVE (on the internet as written), STALE (edited since), NEVER_PUBLISHED, WITHDRAWING (a draft here, still being served until the next publish) or DRAFT. `pendingCount` is how many a pu…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "websiteCheck",
+    "method": "GET",
+    "path": "/api/v1/website-check",
+    "tag": "Website",
+    "summary": "Check the site for what looks broken or unfinished",
+    "description": "Findings on the draft site, worst first: errors look broken on the page (an empty picture slot, a button to a page that does not exist, a section with no items), warnings look unfinished (missing picture descriptions, placeholder text, an events or news section with nothing to show), suggestions are design advice (a flat run of same-coloured sections, no search description).\n\nEach finding names the page, the section index and type, what is wrong and how to fix it. Every page save returns the findings for that page as \"check\". Run it before telling the person a site is ready.\n\nRequires COMMUNI…",
     "hasBody": false,
     "deprecated": false
   },
@@ -8665,7 +8825,7 @@
     "path": "/api/v1/website-documents",
     "tag": "Website",
     "summary": "List the documents the website hosts",
-    "description": "Documents stored by the website itself for a `files` section - the other source beside Drive shares. Newest first, at most 20.\n\nQuery: `search`, matched against the file name.\n\nReturns `{\"files\": [{\"file\", \"title\", \"fileType\", \"size\", \"url\"}]}`. Put `file` in the row, never `url` (the section rebuilds the address), and copy `title`, `fileType` and `size` alongside it.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Documents stored by the website itself for a `files` section - the other source beside Drive shares. Newest first, at most 20.\n\nQuery: `search`, matched against the file name.\n\nReturns `{\"files\": [{\"file\", \"title\", \"fileType\", \"size\", \"url\"}]}`. Put `file` in the row, never `url` (the section rebuilds the address), and copy `title`, `fileType` and `size` alongside it.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8675,7 +8835,7 @@
     "path": "/api/v1/website-documents/{file}",
     "tag": "Website",
     "summary": "Delete a document the website hosts",
-    "description": "Takes a hosted document off the CDN. `file` is the name a `files` row stores.\n\nRefused with 409 while any page still links it - the response names the pages. Remove the rows first, or pass `force=true` to delete anyway; the answer then lists the pages left pointing at a missing file in `stillLinkedFrom`.\n\nReturns `{\"deleted\", \"stillLinkedFrom\"}`. 404 for a name that is not one of this tenant's documents. Drive shares are not affected - revoke those in Drive.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Takes a hosted document off the CDN. `file` is the name a `files` row stores.\n\nRefused with 409 while any page still links it - the response names the pages. Remove the rows first, or pass `force=true` to delete anyway; the answer then lists the pages left pointing at a missing file in `stillLinkedFrom`.\n\nReturns `{\"deleted\", \"stillLinkedFrom\"}`. 404 for a name that is not one of this tenant's documents. Drive shares are not affected - revoke those in Drive.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8695,7 +8855,7 @@
     "path": "/api/v1/website-documents/upload",
     "tag": "Website",
     "summary": "Publish an uploaded document",
-    "description": "Step two: checks the staged file the way an import does, publishes it and removes the staged copy.\n\nBody: {\"uploadKey\": \"<from upload-url>\", \"fileName\": \"Annual report 2025.pdf\"}. The name becomes the readable part of the stored name and the title; it never decides the format.\n\nReturns the same row as the import. Uploading identical bytes twice returns the first file.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Step two: checks the staged file the way an import does, publishes it and removes the staged copy.\n\nBody: {\"uploadKey\": \"<from upload-url>\", \"fileName\": \"Annual report 2025.pdf\"}. The name becomes the readable part of the stored name and the title; it never decides the format.\n\nReturns the same row as the import. Uploading identical bytes twice returns the first file.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8705,7 +8865,7 @@
     "path": "/api/v1/website-documents/upload-url",
     "tag": "Website",
     "summary": "Start a document upload",
-    "description": "Step one of uploading bytes you hold. The API cannot carry a 25 MB body, so the file goes straight to storage: POST it as multipart/form-data to `url` with every entry of `fields`, then a `Content-Type` field, then the file as `file`.\n\nReturns `{\"uploadKey\", \"url\", \"fields\", \"maxBytes\"}`. The key is private and valid for 15 minutes. Then call POST /api/v1/website-documents/upload.\n\nRequires ADMIN_TENANT and the website module. Rate limited per tenant.",
+    "description": "Step one of uploading bytes you hold. The API cannot carry a 25 MB body, so the file goes straight to storage: POST it as multipart/form-data to `url` with every entry of `fields`, then a `Content-Type` field, then the file as `file`.\n\nReturns `{\"uploadKey\", \"url\", \"fields\", \"maxBytes\"}`. The key is private and valid for 15 minutes. Then call POST /api/v1/website-documents/upload.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module. Rate limited per tenant.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8750,6 +8910,16 @@
     "deprecated": false
   },
   {
+    "operationId": "websiteMediaList",
+    "method": "GET",
+    "path": "/api/v1/website-media",
+    "tag": "Website",
+    "summary": "List the pictures the site already uses",
+    "description": "Every picture on the site's pages, articles and synced sections: the file name to put in a block's image field, its public url, the description already written for it, and where it appears. Reuse these before importing new photographs.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "websiteMediaImport",
     "method": "POST",
     "path": "/api/v1/website-media/import",
@@ -8765,7 +8935,7 @@
     "path": "/api/v1/website-media/upload-base64",
     "tag": "Website",
     "summary": "Store an image from base64 data",
-    "description": "The fallback for an image Orgo's servers cannot fetch themselves - one behind a login, or on a host that is not publicly reachable. Prefer POST /api/v1/website-media/import whenever the url works.\n\nBody: {\"data\": \"<base64 or data: url>\", \"reference\": \"<stable identifier, usually the source url>\"}.\n\nAt most 2 MB, since the payload rides in the request. The reference is what makes a re-run converge instead of duplicating the image.\n\nRequires ADMIN_TENANT and the website module. Rate limited per tenant.",
+    "description": "The fallback for an image Orgo's servers cannot fetch themselves - one behind a login, or on a host that is not publicly reachable. Prefer POST /api/v1/website-media/import whenever the url works.\n\nBody: {\"data\": \"<base64 or data: url>\", \"reference\": \"<stable identifier, usually the source url>\"}.\n\nAt most 2 MB, since the payload rides in the request. The reference is what makes a re-run converge instead of duplicating the image.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module. Rate limited per tenant.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8775,7 +8945,7 @@
     "path": "/api/v1/website-menu/reorder",
     "tag": "Website",
     "summary": "Reorder the header or footer menu",
-    "description": "Moves several entries at once. To change a single entry use PATCH /api/v1/website_menu_items/{uuid}.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Moves several entries at once. To change a single entry use PATCH /api/v1/website_menu_items/{uuid}.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8785,7 +8955,27 @@
     "path": "/api/v1/website-page/{slug}",
     "tag": "Website",
     "summary": "Create or replace one page by slug",
-    "description": "The tool for changing one page - a whole-site rewrite belongs in POST /api/v1/website-import.\n\nIdempotent: re-running converges rather than accumulating duplicates, and no lookup round-trip is needed because the slug addresses the page. The block list is replaced entirely, not merged, so send the whole page.\n\nThe response echoes the stored blocks, which may differ from what was sent: unknown fields are dropped and rich text is sanitized.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "The tool for changing one page - a whole-site rewrite belongs in POST /api/v1/website-import.\n\nIdempotent: re-running converges rather than accumulating duplicates, and no lookup round-trip is needed because the slug addresses the page. The block list is replaced entirely, not merged, so send the whole page.\n\nThe response echoes the stored blocks, which may differ from what was sent: unknown fields are dropped and rich text is sanitized.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "websitePhotosSearch",
+    "method": "GET",
+    "path": "/api/v1/website-photos",
+    "tag": "Website",
+    "summary": "Search stock photographs for the site",
+    "description": "Twelve photographs per page from Unsplash for a query in English (what the picture should show: \"volunteers planting trees\", \"children reading in a library\"), each with an id, a description, its size, a small preview url and the photographer's credit. Pick by the description and orientation, then bring one in with POST /api/v1/website-photos/import. Prefer the organisation's own photographs (GET /api/v1/website-media) where they exist.\n\nAnswers 503 where this Orgo has no stock photo key; import pictures by url then.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and…",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "websitePhotosImport",
+    "method": "POST",
+    "path": "/api/v1/website-photos/import",
+    "tag": "Website",
+    "summary": "Bring a stock photograph into the site",
+    "description": "Body {\"id\": \"<id from GET /api/v1/website-photos>\"}. Stores the picture like POST /api/v1/website-media/import and answers with the same fileName to put in a block, plus the description (a starting point for alt) and the photographer's credit.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module. Rate limited per tenant.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8805,7 +8995,7 @@
     "path": "/api/v1/website-redirects",
     "tag": "Website",
     "summary": "List the redirects",
-    "description": "Every old address the site still answers on, with its uuid, and `max` - the cap per site.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Every old address the site still answers on, with its uuid, and `max` - the cap per site.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8815,7 +9005,7 @@
     "path": "/api/v1/website-redirects",
     "tag": "Website",
     "summary": "Add a redirect",
-    "description": "`from` is a path on this site; a full url is accepted and reduced to its path. `to` is a path here or a full http(s) address. `code` is 301 (permanent, the default, and what a migration wants) or 302 (temporary).\n\nRefused: a rule pointing at itself, a second rule for the same `from`, a chain that loops, and a target that is neither a path nor an http(s) url - a protocol-relative `//host` in particular, which would turn the site into an open redirect.\n\nTo carry a whole migration across at once use POST /api/v1/website-import with a `redirects` list instead; that replaces the set wholesale.\n\nRe…",
+    "description": "`from` is a path on this site; a full url is accepted and reduced to its path. `to` is a path here or a full http(s) address. `code` is 301 (permanent, the default, and what a migration wants) or 302 (temporary).\n\nA `from` ending in `/*` matches the address and everything under it; a `to` ending in `/*` receives the rest (`/blog/*` to `/news/*` sends /blog/2019/x to /news/2019/x). An exact rule wins over a wildcard, and the longest wildcard over a shorter one. At most 2,000 rules per site.\n\nRefused: a rule pointing at itself, a second rule for the same `from`, a chain that loops, and a target…",
     "hasBody": true,
     "deprecated": false
   },
@@ -8825,7 +9015,7 @@
     "path": "/api/v1/website-redirects/{uuid}",
     "tag": "Website",
     "summary": "Remove a redirect",
-    "description": "The old address stops being honoured; visitors arriving on it get a 404.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "The old address stops being honoured; visitors arriving on it get a 404.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8835,7 +9025,17 @@
     "path": "/api/v1/website-redirects/{uuid}",
     "tag": "Website",
     "summary": "Change a redirect",
-    "description": "Merge-patch: send only `from`, `to` or `code`. The same rules as creating one apply, checked against the rest of the table.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Merge-patch: send only `from`, `to` or `code`. The same rules as creating one apply, checked against the rest of the table.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "websiteRedirectsImport",
+    "method": "POST",
+    "path": "/api/v1/website-redirects/import",
+    "tag": "Website",
+    "summary": "Import redirects from a CSV",
+    "description": "Body: `{\"csv\": \"<the file's text>\"}`. One rule per line: old address, new address, and optionally 301 or 302. A first line that does not start with an address is a header. Comma or semicolon separated.\n\nAppends to the rules already there, all or nothing: every line is checked against the file and the existing rules first, and a 422 names each line that failed. Same rules as adding one; at most 2,000 rules in all.\n\nRequires COMMUNICATION_TENANT and the website module.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8845,7 +9045,7 @@
     "path": "/api/v1/website-restore/{uuid}",
     "tag": "Website",
     "summary": "Put the site back to a snapshot",
-    "description": "Destructive: pages created since the snapshot are deleted, and the design and both menus go back to what they were.\n\nA snapshot of the current state is taken first, so restoring the wrong one loses nothing.\n\nRequires ADMIN_TENANT and the website module. Rate limited per tenant.",
+    "description": "The design, both menus and every page and article in the snapshot go back to what they were. Pages and articles created since are kept, unless the body is {\"exact\": true}: then they are deleted too, which is what an undo wants.\n\nA snapshot of the current state is taken first, so restoring the wrong one loses nothing.\n\nRequires the workspace administrator (WORKSPACE_ADMIN) and the website module. Rate limited per tenant.",
     "hasBody": true,
     "deprecated": false
   },
@@ -8855,7 +9055,17 @@
     "path": "/api/v1/website-schema",
     "tag": "Website",
     "summary": "Get the website block vocabulary",
-    "description": "Everything needed to compose a valid page in one call: every block type with the fields it accepts, what each type is for, one valid example of it, the shared layout object, every allowed enum value, and which platform-backed sections this tenant may use.\n\nRead this before writing any page. It is generated from the sanitizer itself, so it cannot drift from what a write will actually accept.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Everything needed to compose a valid page in one call: every block type with the fields it accepts, what each type is for, one valid example of it, the shared layout object and the fields every type accepts (backgroundAlt), every allowed enum value, and which platform-backed sections this tenant may use.\n\nRead this before writing any page. It is generated from the sanitizer itself, so it cannot drift from what a write will actually accept.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "websiteScreenshot",
+    "method": "GET",
+    "path": "/api/v1/website-screenshot",
+    "tag": "Website",
+    "summary": "See a page of the site as visitors will",
+    "description": "Pictures of one page, rendered exactly as a publish renders it - fonts, images, header and footer - but from the current content, drafts included, and without publishing anything. Look after building or changing a page: invisible text on a dark section, a button with no label and a broken layout on a phone show up here and nowhere else.\n\nReturns {page, device, pageHeight, truncated, images: [{mimeType, data, width, height}], sections: [{index, top, height, type}]}. `data` is a base64 JPEG. A long page comes as up to 8 tiles, top to bottom; `truncated` says the page goes on past the last one,…",
     "hasBody": false,
     "deprecated": false
   },
@@ -8865,7 +9075,7 @@
     "path": "/api/v1/website-settings",
     "tag": "Website",
     "summary": "Get the site design settings",
-    "description": "Theme, colours, typography, corner radius, header and footer options, default SEO, custom code, the site's own hostname and its storage region.\n\nAlso returns websiteHostDefault (the <slug>.orgo.cloud address every site has), websiteRegionDefault (what the organisation's country implies) and websiteRegions (what may be chosen).\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Theme, colours, typography, corner radius, header and footer options, default SEO, custom code, the site's own hostname and its storage region.\n\nAlso returns websiteHostDefault (the <slug>.orgo.cloud address every site has), websiteRegionDefault (what the organisation's country implies) and websiteRegions (what may be chosen).\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8880,12 +9090,22 @@
     "deprecated": false
   },
   {
+    "operationId": "websiteSettingsCatalogue",
+    "method": "GET",
+    "path": "/api/v1/website-settings/catalogue",
+    "tag": "Website",
+    "summary": "Describe every site setting, palette, font and design preset",
+    "description": "What each key of the site settings does and the values it takes, the colour palette of every theme with its mood, the typefaces with their character, heading and body pairs that work, and the whole-look design presets with the values each one sets. Read it before changing the design.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "websiteSnapshot",
     "method": "GET",
     "path": "/api/v1/website-snapshot",
     "tag": "Website",
     "summary": "Export the whole site as a SiteSpec",
-    "description": "The tenant's entire website as one document: design settings, every page with its blocks, and both menus - drafts and inactive menu entries included.\n\nThis is the same shape POST /api/v1/website-import accepts, so it doubles as a backup, a diff baseline, and the thing to read before deciding what to change. Applying it back unchanged is a no-op.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "The tenant's entire website as one document: design settings, every page with its blocks, and both menus - drafts and inactive menu entries included.\n\nThis is the same shape POST /api/v1/website-import accepts, so it doubles as a backup, a diff baseline, and the thing to read before deciding what to change. Applying it back unchanged is a no-op.\n\nRequires the workspace administrator (WORKSPACE_ADMIN) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -8895,8 +9115,18 @@
     "path": "/api/v1/website-snapshots",
     "tag": "Website",
     "summary": "List the site snapshots available to restore",
-    "description": "One is taken automatically before every import and before every restore, newest first, ten kept per tenant.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "One is taken automatically before every import and before every restore, newest first, ten kept per tenant.\n\nRequires the workspace administrator (WORKSPACE_ADMIN) and the website module.",
     "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "websiteSnapshotTake",
+    "method": "POST",
+    "path": "/api/v1/website-snapshots",
+    "tag": "Website",
+    "summary": "Set a restore point now",
+    "description": "Body {\"label\": \"Before the redesign\"} (optional). Records the design, menus, pages and articles as they are, so a later POST /api/v1/website-restore/{uuid} with {\"exact\": true} can undo everything done after it. Take one before a large change. Ten are kept per tenant, so the oldest goes.\n\nRequires the workspace administrator (WORKSPACE_ADMIN) and the website module. Rate limited per tenant.",
+    "hasBody": true,
     "deprecated": false
   },
   {
@@ -8905,7 +9135,7 @@
     "path": "/api/v1/website-templates",
     "tag": "Website",
     "summary": "List the starter site templates",
-    "description": "Each entry describes what applying it would create.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "`templates`: each entry describes what applying it would create, `design` names the design set it installs in, `area` the kind of organisation it is written for, and `thumbnail` a picture of its homepage under media/website/ (absent from the bucket until the deploy step has drawn it).\n\n`designs`: the named design sets, each `{key, label, description, values}`. `values` holds `theme`, `typography`, `radius`, `style`, `header.layout`, `header.menuHover` and `footer.layout`. To apply one, PATCH /api/v1/website-settings with those values, `design` set to the key and every `colors` role null - the…",
     "hasBody": false,
     "deprecated": false
   },
@@ -8915,7 +9145,7 @@
     "path": "/api/v1/website-templates/{key}/apply",
     "tag": "Website",
     "summary": "Apply a starter site template",
-    "description": "Creates the template's pages and menus and sets its theme.\n\nWith replace=true this first deletes every existing page and menu entry, so it is destructive; with replace=false it aborts on the first slug collision, which is the safer default.\n\nFor migrating an existing website, prefer POST /api/v1/website-import - a template is a starting point, not an import.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "Creates the template's pages and menus and applies the design it names: the design's values, `design` recorded, every colour override cleared. An optional `style` object (`theme`, `typography`, `radius`) overrides those three.\n\nWith replace=true this first deletes every existing page and menu entry, so it is destructive; with replace=false it aborts on the first slug collision, which is the safer default.\n\nFor migrating an existing website, prefer POST /api/v1/website-import - a template is a starting point, not an import.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admi…",
     "hasBody": true,
     "deprecated": false
   },
@@ -8925,7 +9155,7 @@
     "path": "/api/v1/website-templates/{key}/preview",
     "tag": "Website",
     "summary": "Get a template homepage",
-    "description": "The template's design settings and the blocks of its homepage, for showing what applying it would look like. Reads nothing and writes nothing.\n\nRequires ADMIN_TENANT and the website module.",
+    "description": "The template's design settings and the blocks of its homepage, for showing what applying it would look like. Reads nothing and writes nothing.\n\nRequires COMMUNICATION_TENANT (communication managers and tenant admins) and the website module.",
     "hasBody": false,
     "deprecated": false
   },
@@ -9055,7 +9285,7 @@
     "path": "/api/v1/website_pages/{uuid}",
     "tag": "WebsitePage",
     "summary": "Delete a website page",
-    "description": "Deletes a page of the current tenant's website. Menu items pointing at it keep their row and stop rendering. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "description": "Deletes a page of the current tenant's website. Menu items pointing at it keep their row and stop rendering. With ?redirectTo=homepage (or parent) the page's address answers with a 301 to the site root (or its parent page); without it the address answers 404. Its subpages move to the top level, and their old addresses redirect to the new ones. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
     "hasBody": false,
     "deprecated": false
   },
@@ -9086,6 +9316,56 @@
     "tag": "WebsitePage",
     "summary": "Duplicate a website page",
     "description": "Creates a copy of the page - same sections, SEO fields and sharing image - at the first free \"-copy\" address. The copy is always a draft and is never the homepage, so duplicating cannot put anything on the internet; publishing it is a separate call. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_website_sections_get_collection",
+    "method": "GET",
+    "path": "/api/v1/website_sections",
+    "tag": "WebsiteSection",
+    "summary": "List synced website sections",
+    "description": "Returns the synced sections of the current tenant's website: blocks stored once and placed on pages as {type: \"synced\", section: uuid}. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_website_sections_post",
+    "method": "POST",
+    "path": "/api/v1/website_sections",
+    "tag": "WebsiteSection",
+    "summary": "Create a synced website section",
+    "description": "Stores a block once so it can be placed on several pages. The tenant is taken from the authenticated user and the block is sanitized like a page block; a synced section cannot hold another one. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_website_sections_uuid_delete",
+    "method": "DELETE",
+    "path": "/api/v1/website_sections/{uuid}",
+    "tag": "WebsiteSection",
+    "summary": "Delete a synced website section",
+    "description": "Deletes a synced section no page uses. While pages use it the answer is 422, naming them. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_website_sections_uuid_get",
+    "method": "GET",
+    "path": "/api/v1/website_sections/{uuid}",
+    "tag": "WebsiteSection",
+    "summary": "Get a synced website section",
+    "description": "Retrieves one synced section by uuid, with the titles of the pages that use it (usedOn). Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "api_website_sections_uuid_patch",
+    "method": "PATCH",
+    "path": "/api/v1/website_sections/{uuid}",
+    "tag": "WebsiteSection",
+    "summary": "Update a synced website section",
+    "description": "Changes the section on every page that uses it; each of those pages reads as changed until it is published. Requires COMMUNICATION_TENANT (ADMIN_TENANT satisfies it).",
     "hasBody": true,
     "deprecated": false
   },
@@ -10245,7 +10525,7 @@
     "path": "/api/v1/workspace-settings/voting",
     "tag": "WorkspaceSettings",
     "summary": "Read the Voting settings",
-    "description": "Votes and polls.\n\nDry-run and confirm with the person before changing: voting.isActive.\n\nSettings:\n- isActive: Turns votes and polls on for the workspace. Off hides voting from members and admins.\n- inGroupSidebarMenu: Meant to show voting in the group sidebar menu. Currently nothing reads it.",
+    "description": "Votes and polls.\n\nDry-run and confirm with the person before changing: voting.isActive.\n\nSettings:\n- isActive: Turns votes and polls on for the workspace. Off hides voting from members and admins.\n- inGroupSidebarMenu: Meant to show voting in the group sidebar menu. Currently nothing reads it.\n- companyFiltersEnabled: Lets admins add the voters of a private vote by company filters (company, country, company role, company field). Needs the companies module.",
     "hasBody": false,
     "deprecated": false
   },

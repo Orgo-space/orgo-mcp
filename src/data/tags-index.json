@@ -48,6 +48,10 @@
     "description": "One image of a company's public gallery. Mirrors EventMedia; carries no tenant\nof its own because every access goes through the company (CompanyVoter checks\nthe company's tenant)."
   },
   {
+    "name": "CompanyRole",
+    "description": "A tenant's own label for a company member (Delegate, Substitute, ...), listed after the\nsystem roles in CompanyUser::$roles. It grants no permission: CompanyVoter reads only the\nsystem roles."
+  },
+  {
     "name": "CompanyUser",
     "description": "Resource 'CompanyUser' operations."
   },
@@ -538,6 +542,10 @@
   {
     "name": "WebsitePage",
     "description": "One page of the public website: a slug, SEO metadata, a status, and an\nordered list of section blocks drawn from the vocabulary in\n`GET /api/v1/website-schema`. Blocks are sanitized on save — anything the\nvocabulary does not recognise is dropped, so read the stored page back\nrather than assuming the payload survived. Prefer\n`PUT /api/v1/website-page/{slug}` for authoring; this CRUD surface is what\nthe builder UI uses."
+  },
+  {
+    "name": "WebsiteSection",
+    "description": "A synced section: one block, stored once and placed on many pages as\n{type: 'synced', section: uuid}. Editing it edits every page it is on; the\nspec exporter copies the block into each page's fragment, so a page reads as\nchanged until it is published with the new content.\n\n`block` is written only through WebsiteBlockSanitizer (WebsiteSectionProcessor)."
   },
   {
     "name": "Widget",
