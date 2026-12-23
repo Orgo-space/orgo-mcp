@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildServer } from '../src/server.js';
-import { BLOCKS, checkDesign, withIds } from '../src/lib/newsletter-design.js';
+import { BLOCKS, checkDesign, THEMES, withIds } from '../src/lib/newsletter-design.js';
 
 const design = (...blocks: unknown[]) => ({ format: 'orgo-1', settings: {}, rows: [{ layout: '1', columns: [{ blocks }] }] });
 const footer = { type: 'footer', props: { text: 'Riverside Club' } };
@@ -123,6 +123,28 @@ test('a saved section is stored apart from the templates', async () => {
   const { call, writes } = await newsletterTools();
   await call('newsletter_save', { kind: 'section', design: design(footer), fields: { name: 'Our footer' } });
   assert.deepEqual([writes()[0].path, writes()[0].body.kind], ['/api/v1/newsletter_templates', 'row']);
+});
+
+test('a section or palette is not told to add a footer, and a palette is only its four colours', async () => {
+  const { call, writes } = await newsletterTools();
+  const section = await call('newsletter_save', { kind: 'section', design: design({ type: 'heading', props: { text: 'Hi', color: '#7a1f2b', paddingTop: 0 } }), fields: { name: 'Hi' } });
+  assert.deepEqual(section.data.warnings, []);
+
+  const settings = { background: '#dbe5de', contentBackground: '#ffffff', textColor: '#24302b', linkColor: '#1f5c46' };
+  assert.equal((await call('newsletter_save', { kind: 'palette', design: { settings: { ...settings, brandColor: '#1f5c46' } }, fields: { name: 'Ours' } })).isError, true);
+  assert.deepEqual((await call('newsletter_save', { kind: 'palette', design: { settings }, fields: { name: 'Ours' } })).data.warnings, []);
+  const saved = writes().at(-1)!;
+  assert.deepEqual([saved.path, saved.body], ['/api/v1/newsletter_templates', { name: 'Ours', design: { format: 'orgo-1', settings, rows: [] }, kind: 'palette' }]);
+});
+
+test('an unsubscribe link in the text stands in for the footer block', () => {
+  const text = (html: string) => checkDesign(withIds(design({ type: 'text', props: { html } })));
+  assert.deepEqual(text('<p><a href="{unsubscribeUrl}">Unsubscribe</a></p>'), []);
+  assert.match(text('<p>Hi</p>')[0], /no footer block/);
+});
+
+test('every theme is made of settings the email reads', () => {
+  for (const settings of Object.values(THEMES)) assert.deepEqual(checkDesign({ settings, rows: [] }, true), []);
 });
 
 test('changing a design needs the version it was read at', async () => {

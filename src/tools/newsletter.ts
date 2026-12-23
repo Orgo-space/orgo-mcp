@@ -13,7 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { OrgoClient, OrgoResponse } from '../lib/client.js';
 import type { Workspaces } from '../lib/workspaces.js';
-import { BLOCKS, checkDesign, describeBlocks, isOrgoDesign, ROW_STYLE, SETTINGS, withIds, type Json } from '../lib/newsletter-design.js';
+import { BLOCKS, checkDesign, describeBlocks, isOrgoDesign, PALETTE_KEYS, ROW_STYLE, SETTINGS, THEMES, withIds, type Json } from '../lib/newsletter-design.js';
 import { ISSUES, NEWSLETTER_GUIDE } from '../lib/newsletter-guide.js';
 import { compact, dataText, fetchImage, JSON_ACCEPT, list } from './answers.js';
 import { textResult } from './shared.js';
@@ -30,15 +30,18 @@ const NEWSLETTER_FIELDS = [
 
 const itemArgs = {
   kind: z
-    .enum(['newsletter', 'template', 'section'])
+    .enum(['newsletter', 'template', 'section', 'palette'])
     .optional()
     .default('newsletter')
-    .describe('newsletter; template (a whole email to start others from); section (one saved row to insert into emails).'),
+    .describe('newsletter; template (a whole email to start others from); section (one saved row to insert into emails); palette (four saved colours).'),
 };
 
 const confirmArg = z.boolean().optional().describe('Send only after the person said yes, in this conversation, to what the first attempt described.');
 
-type Kind = 'newsletter' | 'template' | 'section';
+type Kind = 'newsletter' | 'template' | 'section' | 'palette';
+
+/** The kinds of the API's newsletter templates. */
+const TEMPLATE_KIND = { template: 'template', section: 'row', palette: 'palette' } as const;
 
 export function registerNewsletterTools(server: McpServer, workspaces: Workspaces) {
   const ws = workspaceArg(workspaces);
@@ -50,7 +53,7 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
       description:
         'Read this BEFORE writing or changing a newsletter, an email template or a saved section. Orgo has its own email editor: an email is a design, ' +
         'sections of blocks (heading, text, image, button, event, news, poll and more) that Orgo draws into HTML for every inbox. ' +
-        'Returns the playbook, the design format and the list of blocks; blocks adds the full fields of the ones you will use.',
+        'Returns the playbook, the design format, the themes and the list of blocks; blocks returns the full fields of the ones you will use.',
       inputSchema: {
         blocks: z.array(z.enum(BLOCK_TYPES)).optional().describe('Block types to return in full (fields, limits, one example), e.g. ["heading","text","button","footer"]. Ask for these before composing them.'),
       },
@@ -60,7 +63,8 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
         return textResult(JSON.stringify({ settings: SETTINGS, rowStyle: ROW_STYLE, blocks: describeBlocks(blocks) }));
       }
       const index = BLOCK_TYPES.map((type) => `- ${type}: ${BLOCKS[type].use}`).join('\n');
-      return textResult(`${NEWSLETTER_GUIDE}\n## The blocks\n\n${index}\n\nBefore composing, call newsletter_guide with blocks: [the types you will use].`);
+      const themes = Object.entries(THEMES).map(([name, values]) => `- ${name}: ${JSON.stringify(values)}`).join('\n');
+      return textResult(`${NEWSLETTER_GUIDE}\n## Themes\n\n${themes}\n\n## The blocks\n\n${index}\n\nBefore composing, call newsletter_guide with blocks: [the types you will use].`);
     },
   );
 
@@ -69,7 +73,7 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
     {
       title: 'See the newsletters, templates and sender options',
       description:
-        'What there is to work with, in one call: the latest newsletters with their status and audience, the templates and saved sections, ' +
+        'What there is to work with, in one call: the latest newsletters with their status and audience, the templates, saved sections and saved palettes, ' +
         'the From addresses allowed, the chapters this account may send to, and the workspace\'s newsletter font. Start every newsletter task here.',
       inputSchema: {
         name: z.string().optional().describe('Only newsletters whose name contains this.'),
@@ -80,10 +84,11 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
     async ({ name, page, workspace }) =>
       inWorkspace(workspaces, workspace, false, async ({ client }) => {
         const get = (path: string, query?: Record<string, string | number | boolean>) => client.call({ method: 'GET', path, query, accept: JSON_ACCEPT });
-        const [newsletters, templates, sections, sender, reach, settings] = await Promise.all([
+        const [newsletters, templates, sections, palettes, sender, reach, settings] = await Promise.all([
           get('/api/v1/newsletters', { 'order[dateCreated]': 'desc', itemsPerPage: 20, page: page ?? 1, ...(name ? { name } : {}) }),
-          get('/api/v1/newsletter_templates'),
-          get('/api/v1/newsletter_templates', { kind: 'row' }),
+          get('/api/v1/newsletter_templates', { itemsPerPage: 100 }),
+          get('/api/v1/newsletter_templates', { itemsPerPage: 100, kind: 'row' }),
+          get('/api/v1/newsletter_templates', { itemsPerPage: 100, kind: 'palette' }),
           get('/api/v1/newsletter-sender-options'),
           get('/api/v1/newsletter-reach'),
           get('/api/v1/workspace-settings/newsletter'),
@@ -104,6 +109,12 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
           templates: templates.ok ? list(templates.body).map(template) : unreadable(templates),
           // An older API ignores the filter and answers with the templates.
           sections: sections.ok ? list(sections.body).filter((t) => t.kind === 'row').map(template) : unreadable(sections),
+          // One with "hides" only takes a palette of Orgo's own out of the editor's list.
+          palettes: palettes.ok
+            ? list(palettes.body)
+                .filter((t) => t.kind === 'palette' && !t.design?.settings?.hides)
+                .map((t) => ({ id: t.id, name: t.name, colors: Object.fromEntries(PALETTE_KEYS.map((key) => [key, t.design?.settings?.[key]])) }))
+            : unreadable(palettes),
           sender: sender.ok ? sender.body : unreadable(sender),
           mayReach: reach.ok ? reach.body : unreadable(reach),
           // Only a workspace administrator may read the settings.
@@ -116,11 +127,11 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
   server.registerTool(
     'newsletter_read',
     {
-      title: 'Read one newsletter, template or saved section',
+      title: 'Read one newsletter, template, saved section or palette',
       description:
         'Its design as stored, its subject, sender, audience and status, and the contentVersion a save must name. ' +
         'Read before changing one, since newsletter_save replaces the whole design.',
-      inputSchema: { ...itemArgs, id: z.string().describe('The newsletter uuid, or the template or section id.'), ...ws },
+      inputSchema: { ...itemArgs, id: z.string().describe('The newsletter uuid, or the id of the others.'), ...ws },
     },
     async ({ kind, id, workspace }) =>
       inWorkspace(workspaces, workspace, false, async ({ client }) => {
@@ -141,20 +152,20 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
   server.registerTool(
     'newsletter_save',
     {
-      title: 'Create or change a newsletter, template or saved section',
+      title: 'Create or change a newsletter, template, saved section or palette',
       description:
         'Without id it creates a draft; with id it changes that one. "design" is the WHOLE design: to change one block, send every section with that one changed and the ids kept, ' +
         'and name the expectedContentVersion newsletter_read gave you. Fields you leave out keep their value. Ids you leave out are given. ' +
         'Saving sends nothing. The answer lists values the email ignored (warnings) and what inboxes hold against it (issues): fix both.',
       inputSchema: {
         ...itemArgs,
-        id: z.string().optional().describe('The newsletter uuid, or the template or section id. Leave out to create.'),
-        design: z.record(z.unknown()).optional().describe('{format: "orgo-1", settings, rows: [...]}, see newsletter_guide. A section has exactly one row.'),
+        id: z.string().optional().describe('The newsletter uuid, or the id of the others. Leave out to create.'),
+        design: z.record(z.unknown()).optional().describe('{format: "orgo-1", settings, rows: [...]}, see newsletter_guide. A section has exactly one row; a palette has no rows, only settings with background, contentBackground, textColor and linkColor.'),
         fields: z
           .record(z.unknown())
           .optional()
           .describe(
-            'A template or section: name. A newsletter: name (seen by the team), subject, senderName, fromEmail, replyTo, template (an IRI, to start from it when creating without a design), ' +
+            'A template, section or palette: name. A newsletter: name (seen by the team), subject, senderName, fromEmail, replyTo, template (an IRI, to start from it when creating without a design), ' +
             'and exactly one audience: isGeneral (all members), isContacts, sendToEverybody (members and contacts), or the IRI of a unit, event or userList; to change it, clear the other (false or null). ' +
             'localCenter (an IRI) and includeSubCenters keep it to a chapter. isInformational: true also reaches people who unsubscribed, only for news they must get.',
           ),
@@ -169,6 +180,12 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
       if (unknown.length) return textResult(`Not saved. A ${kind} takes no ${unknown.join(', ')} here. Fields: ${allowed.join(', ')}. The design has its own argument, and sending, scheduling and making an email public are separate decisions of the person.`, true);
       if (!design && !fields) return textResult('Nothing to save: give a design, fields, or both.', true);
       if (design && design.format !== undefined && !isOrgoDesign(design)) return textResult('Not saved. The design format must be "orgo-1", see newsletter_guide.', true);
+      if (kind === 'palette' && design) {
+        const settings = (design.settings ?? {}) as Json;
+        const isPalette = PALETTE_KEYS.every((key) => /^#[0-9a-f]{6}$/i.test(String(settings[key]))) && Object.keys(settings).length === PALETTE_KEYS.length;
+        if (!isPalette || (design.rows as unknown[] | undefined)?.length) return textResult(`Not saved. A palette is {"settings": {...}} with exactly ${PALETTE_KEYS.join(', ')}, each like #1a2b3c, and no rows.`, true);
+        design = { ...design, rows: [] };
+      }
       if (design && !Array.isArray(design.rows)) return textResult('Not saved. The design needs "rows", a list of sections, see newsletter_guide.', true);
       if (kind === 'section' && design && (design.rows as unknown[]).length !== 1) return textResult('Not saved. A saved section is a design with exactly one row.', true);
       if (id && design && expectedContentVersion === undefined) return textResult('Not saved. Give expectedContentVersion: the contentVersion newsletter_read answered with the design you changed.', true);
@@ -188,7 +205,7 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
           ...fields,
           ...(ready ? { design: ready } : {}),
           ...(id && ready ? { expectedContentVersion } : {}),
-          ...(!id && kind !== 'newsletter' ? { kind: kind === 'section' ? 'row' : 'template' } : {}),
+          ...(!id && kind !== 'newsletter' ? { kind: TEMPLATE_KIND[kind] } : {}),
         };
         const res = id
           ? await client.call({ method: 'PATCH', path: itemPath(kind, id), body, accept: JSON_ACCEPT })
@@ -196,11 +213,12 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
         if (!res.ok) return textResult(explainFailure(res), true);
 
         const saved = res.body as Json;
+        const isPart = kind === 'section' || kind === 'palette';
         const content = isOrgoDesign(saved.design) ? saved.design : null;
         return compact({
           saved: summaryOf(kind, saved),
-          warnings: ready ? checkDesign(ready) : [],
-          ...(content && kind !== 'section' ? await check(client, content, String(saved.subject ?? '')) : {}),
+          warnings: ready ? checkDesign(ready, isPart) : [],
+          ...(content && !isPart ? await check(client, content, String(saved.subject ?? '')) : {}),
           next: kind === 'newsletter' ? 'Fix the warnings and issues, then offer the person newsletter_send_test.' : 'Fix the warnings and issues.',
         });
       });
@@ -237,7 +255,7 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
           content = item.design;
           line = subject ?? String(item.subject ?? '');
         }
-        const result = { warnings: checkDesign(content!), ...(await check(client, content!, line)) };
+        const result = { warnings: checkDesign(content!, kind === 'section' || kind === 'palette'), ...(await check(client, content!, line)) };
         if (!full) return compact(result);
         const report = await client.call({ method: 'POST', path: '/api/v1/newsletters/full-check', body: { design: content, subject: line }, accept: JSON_ACCEPT, contentType: JSON_ACCEPT });
         return compact({ ...result, full: report.ok ? report.body : explainFailure(report) });
@@ -308,7 +326,7 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
     {
       title: 'List earlier versions, or put one back',
       description:
-        'action "list": what a newsletter, template or section held before, newest first, with who wrote it (at most 50, kept by every save). ' +
+        'action "list": what a newsletter, template, section or palette held before, newest first, with who wrote it (at most 50, kept by every save). ' +
         '"restore": put a version back. What it replaces stays in the list, so a restore can be undone.',
       inputSchema: {
         ...itemArgs,
@@ -532,7 +550,7 @@ function summaryOf(kind: Kind, item: Json): Json {
 
 function newsletterSettings(body: unknown): unknown {
   const values = ((body as Json).values ?? {}) as Json;
-  return { font: values.font ?? null, newEditorIsDefault: values.builderV2 ?? false };
+  return { font: values.font ?? null, newEditorIsDefault: values.builderV2 ?? null };
 }
 
 function unreadable(res: OrgoResponse): string {

@@ -27,8 +27,11 @@ The person expects an email that reads like the organisation talking, looks righ
 \`\`\`
 
 - A row has a layout and exactly as many columns as it names: 1, 1-1, 1-2, 2-1, 1-3, 3-1, 1-1-1, 1-1-1-1 (the numbers are widths). A two-column row may set split (20 to 80), the left column's percent. Columns stack on phones unless stackOnMobile is false.
-- A row may have a name (for the editor) and a style: background, backgroundImage, textColor, fontFamily, paddingTop, paddingBottom.
+- A row may have a name (for the editor) and a style: background, backgroundImage, backgroundTo (a second colour to blend into), textColor, fontFamily, paddingTop, paddingBottom, paddingX. The fields and limits come with newsletter_guide blocks.
 - Colours are #rrggbb. Links are https, mailto, tel or sms, or a link tag. Pictures are https and come from newsletter_add_photo.
+- **Set the look once, in settings**, and leave the colours off the blocks: buttons take brandColor, dividers and callouts accentColor, headings headingFont. Start from the organisation's recent emails, or merge a theme below into settings and put their own colour in brandColor and linkColor. To change the look of an email that exists, change its settings and drop the block colours that repeated the old look; keep the ones chosen on purpose.
+- To use a saved palette from newsletter_overview, copy its four colours into settings and leave brandColor and accentColor empty.
+- To start from a template (Orgo shares ready-made ones, sharedByOrgo), read it, replace every sample word, and save it as a new newsletter.
 - Ids are given on the first save. When changing an email, send the whole design with the ids it had: live editing, history and poll answers go by them.
 
 ## Words for each reader
@@ -41,7 +44,8 @@ The person expects an email that reads like the organisation talking, looks righ
 - Open with the point. One level 1 heading. Short paragraphs, sentences under 25 words, words the reader uses.
 - One main button, saying what happens ("Reserve a seat", not "Click here"). Several stories: a digest, one row each, picture 1-2 beside a level 3 heading, two lines and a link.
 - More text than pictures, and nothing important only inside a picture. Every picture has alt.
-- Two or three colours, one font, room between sections. Dark sections set background and textColor together.
+- Two or three colours, at most a heading font and a text font, room between sections. Dark sections set background and textColor together.
+- Sections that work: a logo header; a letter ("Dear {firstName},"); a band on the brand colour with one heading, a line and a button; picture beside text; three figures in 1-1-1; coming events; a quote; a donation appeal; a poll; thanks and a signature.
 - Events and news change: use the event, events and news blocks rather than typing them, so the email shows them as they are on the day it is sent.
 - End with a footer. The unsubscribe link comes with it.
 - Under 100 KB, or Gmail cuts the email and the unsubscribe link off.
@@ -53,7 +57,7 @@ The person expects an email that reads like the organisation talking, looks righ
 - Saving a scheduled newsletter changes what goes out; saving a public one changes its web page. The tools ask first.
 `;
 
-/** What the checks' codes mean and what to do. The words of the editor (client NewsletterEditor/issues.js). */
+/** What the codes of the checks mean and what to do (api NewsletterDesignRenderer and DeliverabilityChecklist). */
 export const ISSUES: Record<string, string> = {
   preheader_missing: 'Add a preheader (settings.preheader): the short line inboxes show after the subject.',
   alt_missing: 'A picture has no description for people who cannot see it (alt, or name on a logo).',

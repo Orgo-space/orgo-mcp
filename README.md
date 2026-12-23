@@ -255,9 +255,9 @@ An email in Orgo's own editor is a design: sections of blocks (heading, text, im
 
 | Tool | Purpose |
 |---|---|
-| `newsletter_guide` | The writing playbook, the design format and the block list; `blocks` returns the fields of the ones you will use. Read it before composing. |
-| `newsletter_overview` | Latest newsletters, templates, saved sections, sender addresses and the chapters this account may send to. |
-| `newsletter_read` | One newsletter, template or section: its design, and the `contentVersion` a save must name. |
+| `newsletter_guide` | The writing playbook, the design format, the editor's themes and the block list; `blocks` returns the fields of the ones you will use. Read it before composing. |
+| `newsletter_overview` | Latest newsletters, templates, saved sections and palettes, sender addresses and the chapters this account may send to. |
+| `newsletter_read` | One newsletter, template, section or palette: its design, and the `contentVersion` a save must name. |
 | `newsletter_save` | Create or change one. Answers with the values the email ignored and what inboxes hold against it. |
 | `newsletter_check` | The same check without saving; `full: true` adds the spam score and broken links, where the server has the mail checker. |
 | `newsletter_find_photos`, `newsletter_add_photo` | Pictures the organisation has (earlier emails, website, event covers, Files), and video covers. |
@@ -267,7 +267,7 @@ An email in Orgo's own editor is a design: sections of blocks (heading, text, im
 | `newsletter_results` | Opens, clicks and poll answers. |
 
 - **They need an Orgo with the new email editor** (`newsletters/render-preview` and `newsletter-photos`). Newsletters made in the old editor can be listed, tested, sent and restored, not edited.
-- **The block vocabulary is bundled**, in `src/lib/newsletter-design.ts`: unlike the website's, the API does not serve it. Change it together with `NewsletterDesignRenderer.php` in orgo-platform.
+- **The block vocabulary is bundled**, in `src/lib/newsletter-design.ts`: unlike the website's, the API does not serve it. Change it together with `NewsletterDesignRenderer.php` in orgo-platform, and `THEMES` with the editor's `design.js`.
 
 ### Auth helpers (interactive flows)
 

@@ -66,41 +66,49 @@ export const SETTINGS: Record<string, Prop> = {
   contentBackground: color('#ffffff'),
   fontFamily: { kind: 'choice', values: FONTS, default: 'system' },
   textColor: color('#1f2937'),
-  linkColor: { ...color('#2563eb'), note: 'also the default button colour' },
+  linkColor: { ...color('#2563eb'), note: 'events too, and buttons when there is no brandColor' },
+  headingFont: { kind: 'choice', values: FONTS, note: "for headings; the email's font when left out" },
+  brandColor: { kind: 'color', note: 'buttons and polls that have no colour of their own' },
+  accentColor: { kind: 'color', note: 'dividers, and a light tint of it behind callouts, that have no colour of their own' },
+  spacing: { kind: 'choice', values: ['small', 'large'], note: "scales every section's paddingTop and paddingBottom by 0.5 or 1.5; left out is normal" },
   preheader: text(200, 'the line inboxes show after the subject'),
 };
 
 export const ROW_STYLE: Record<string, Prop> = {
   background: { kind: 'color', note: 'set it and textColor together' },
+  backgroundTo: { kind: 'color', note: 'background blends into it; Outlook on Windows shows background alone. Not with backgroundImage' },
+  blendAngle: number(0, 180, 90, 'degrees: 90 left to right, 180 top to bottom'),
+  blendShare: number(10, 90, 50, "background's share of the blend, percent"),
   backgroundImage: picture('Outlook on Windows shows background in its place, so set both'),
   textColor: { kind: 'color', note: 'also colours the links in the section' },
   fontFamily: { kind: 'choice', values: FONTS },
   paddingTop: number(0, 80, 8),
   paddingBottom: number(0, 80, 8),
+  paddingX: number(0, 80, 0, 'at both sides of the section'),
 };
 
 export const BLOCKS: Record<string, Block> = {
   heading: {
-    use: 'A title. Plain text. Level 1 is 30px (once, at the top), 2 is 22px, 3 is 18px.',
-    props: { text: text(300), level: number(1, 3, 2), align: align('left'), fontFamily: font, phone },
+    use: 'A title. Level 1 is 30px (once, at the top), 2 is 22px, 3 is 18px.',
+    props: { text: text(300, 'the plain words'), html: { kind: 'html', max: 5000, note: 'optional, shown in place of text: the same words with a, strong, em, u, s, span or br. Change both together' }, level: number(1, 3, 2), align: align('left'), color: { kind: 'color', note: "the section's or the email's text colour when left out" }, fontFamily: font, phone },
     example: { text: 'Spring at Riverside', level: 1 },
   },
   text: {
     use: 'Paragraphs and lists. HTML with p, h1-h3, ul, ol, li, a, strong, em, u, s, br, span and simple inline styles; anything else is dropped.',
-    props: { html: { kind: 'html', max: 50000 }, size: number(12, 24, 16), align: align('left'), fontFamily: font, phone },
+    props: { html: { kind: 'html', max: 50000 }, size: number(12, 24, 16), lineHeight: number(1.2, 2, 1.6), align: align('left'), fontFamily: font, phone },
     example: { html: '<p>Dear {firstName},</p><p>The garden opens on <strong>4 May</strong>. <a href="https://example.org/garden">See the plan</a>.</p>' },
   },
   image: {
     use: 'A picture. At width 100 it runs edge to edge of its column.',
-    props: { src: picture('src from newsletter_add_photo'), alt: text(300, 'what it shows, for people who cannot see it'), link: url('optional'), width: number(10, 100, 100, 'percent'), align: align('center'), ...source },
+    props: { src: picture('src from newsletter_add_photo'), alt: text(300, 'what it shows, for people who cannot see it'), link: url('optional'), width: number(10, 100, 100, 'percent'), align: align('center'), radius: number(0, 40, 0, 'rounded corners'), ...source },
     example: { src: 'https://example.org/garden.jpg', alt: 'Volunteers planting beds', sourceWidth: 1200, sourceHeight: 800 },
   },
   button: {
     use: 'The action you want readers to take. One main button per email.',
-    props: { label: text(100), url: url(), background: { ...color(''), note: "the email's linkColor when left out" }, color: color('#ffffff'), radius: number(0, 40, 6), fullWidth: { kind: 'boolean', default: false }, align: align('center'), fontFamily: font },
+    props: { label: text(100), url: url(), background: { ...color(''), note: "the email's brandColor, else linkColor, when left out" }, color: { kind: 'color', note: 'dark or white, whichever reads better, when left out' }, radius: number(0, 40, 6), fullWidth: { kind: 'boolean', default: false }, align: align('center'), fontFamily: font },
     example: { label: 'Register', url: 'https://example.org/register' },
   },
-  divider: { use: 'A line between parts.', props: { color: color('#dfe3ea'), thickness: number(1, 10, 1), width: number(10, 100, 100, 'percent') }, example: { thickness: 1 } },
+  divider: { use: 'A line between parts.', props: { color: { kind: 'color', note: "the email's accentColor, else light grey, when left out" }, thickness: number(1, 10, 1), width: number(10, 100, 100, 'percent'), align: align('center') }, example: { thickness: 1 } },
   spacer: { use: 'Empty height. Prefer the section paddings.', props: { height: number(4, 120, 24) }, example: { height: 24 } },
   social: {
     use: 'Links to social profiles, as words.',
@@ -124,7 +132,7 @@ export const BLOCKS: Record<string, Block> = {
   },
   callout: {
     use: 'One highlighted message, or a quote with who said it. Plain text.',
-    props: { text: text(2000), by: text(300), style: { kind: 'choice', values: ['highlight', 'quote'], default: 'highlight' }, background: color('#eef2ff'), color: color('#1b2333'), fontFamily: font },
+    props: { text: text(2000), by: text(300), style: { kind: 'choice', values: ['highlight', 'quote'], default: 'highlight' }, background: { kind: 'color', note: "a tint of the email's accentColor, else light blue, when left out" }, color: color('#1b2333'), fontFamily: font },
     example: { style: 'quote', text: 'I came for a day and stayed for a year.', by: 'Ana, volunteer' },
   },
   logos: {
@@ -166,9 +174,37 @@ export const BLOCKS: Record<string, Block> = {
 
 const HIDE: Prop = { kind: 'choice', values: ['phone', 'desktop'], note: 'hides the block there' };
 
+/** The room around a block, on every type but the spacer. */
+const PADDING: Record<string, Prop> = {
+  paddingTop: number(0, 60, undefined, '8 to 12 by type when left out'),
+  paddingBottom: number(0, 60, undefined, '8 to 12 by type when left out'),
+  paddingLeft: number(0, 80, undefined, '20 when left out; 0 on an image of width 100'),
+  paddingRight: number(0, 80, undefined, '20 when left out; 0 on an image of width 100'),
+};
+
 function propsOf(type: string): Record<string, Prop> {
-  return type === 'footer' ? BLOCKS[type].props : { ...BLOCKS[type].props, hide: HIDE };
+  return { ...BLOCKS[type].props, ...(type === 'spacer' ? {} : PADDING), ...(type === 'footer' ? {} : { hide: HIDE }) };
 }
+
+const theme = (headingFont: string, fontFamily: string, textColor: string, brandColor: string, accentColor: string, background: string) =>
+  ({ ...(headingFont ? { headingFont } : {}), fontFamily, textColor, brandColor, linkColor: brandColor, accentColor, background, contentBackground: '#ffffff' });
+
+/** Looks for a whole email, as settings to merge in: the editor's own themes (client NewsletterEditor/design.js EMAIL_THEMES). */
+export const THEMES: Record<string, Json> = {
+  standard: theme('', 'system', '#1f2937', '#2563eb', '#c7d2fe', '#f4f5f7'),
+  editorial: theme('georgia', 'helvetica', '#16181d', '#16181d', '#a9c4e8', '#faf9f7'),
+  campaign: theme('helvetica', 'georgia', '#1a1a1a', '#e03e2f', '#111111', '#f2f2f2'),
+  institution: theme('georgia', 'arial', '#1c2733', '#1c3557', '#9b2033', '#f5f7fa'),
+  community: theme('trebuchet', 'arial', '#3b2a22', '#c95a3c', '#e0a458', '#fdf8f4'),
+  minimal: theme('', 'helvetica', '#3a3733', '#3a3733', '#a98a6d', '#f3f0ea'),
+  modern: theme('centuryGothic', 'arial', '#1f2433', '#3d4fa1', '#2a9d8f', '#f7f8fc'),
+  heritage: theme('garamond', 'georgia', '#2e1f2a', '#6b2d5c', '#d4715a', '#fdf6f7'),
+  studio: theme('trebuchet', 'lucida', '#1f2a33', '#3f97c8', '#f0866b', '#fef8f0'),
+  fresh: theme('tahoma', 'verdana', '#1e2b24', '#2e7d5b', '#c8a44d', '#f6f9f5'),
+};
+
+/** The colours a saved palette holds, as design settings. */
+export const PALETTE_KEYS = ['background', 'contentBackground', 'textColor', 'linkColor'];
 
 /** Blocks in full, for composing: use, fields with their limits, one example. */
 export function describeBlocks(types: string[]): Json {
@@ -216,12 +252,16 @@ function giveIds(nodes: [Json, string][]): void {
   }
 }
 
-/** What the email would leave out or replace without saying so. Shape errors are the server's to refuse. */
-export function checkDesign(design: Json): string[] {
+/**
+ * What the email would leave out or replace without saying so. Shape errors are the server's to refuse.
+ * `isPart`: a saved section or palette, which needs no footer.
+ */
+export function checkDesign(design: Json, isPart = false): string[] {
   const warnings: string[] = [];
   checkProps(design.settings, SETTINGS, 'settings', warnings);
   for (const row of maps(design.rows)) checkProps(row.style, ROW_STYLE, `section ${row.id} style`, warnings);
-  let hasFooter = false;
+  // Orgo's own starters write the unsubscribe link into a text block instead.
+  let hasFooter = JSON.stringify(design).includes('{unsubscribeUrl}');
   for (const block of blocksOf(design)) {
     const type = String(block.type);
     if (!Object.hasOwn(BLOCKS, type)) continue;
@@ -230,7 +270,7 @@ export function checkDesign(design: Json): string[] {
     if (stray.length) warnings.push(`block ${block.id} (${type}): ${stray.join(', ')} must be inside "props"; ignored where it is.`);
     checkProps(block.props, propsOf(type), `block ${block.id} (${type})`, warnings);
   }
-  if (!hasFooter) warnings.push('There is no footer block: end the email with one, saying who sends it and why.');
+  if (!hasFooter && !isPart) warnings.push('There is no footer block: end the email with one, saying who sends it and why.');
   return warnings;
 }
 
