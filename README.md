@@ -2,7 +2,7 @@
 
 Model Context Protocol server for the [Orgo API](https://orgo.space/docs/api-reference). Lets LLM agents — Claude Desktop, Claude.ai, Cursor, Gemini, OpenAI Responses, custom agents — manage Orgo organizations: members, events, payments, contracts, communications, governance, learning.
 
-Built on the enriched Orgo OpenAPI spec: **655 paths**, **1030 operations**, **141 resource families**, **18 webhook events**, hand-curated tag descriptions and code samples shipped in the package. That includes the **website builder** — an agent connected here can move an organisation's site in from WordPress or Squarespace and author pages on it.
+Built on the enriched Orgo OpenAPI spec: **684 paths**, **1065 operations**, **143 resource families**, **18 webhook events**, hand-curated tag descriptions and code samples shipped in the package. That includes the **website builder** — an agent connected here can move an organisation's site in from WordPress or Squarespace and author pages on it.
 
 ---
 
@@ -206,15 +206,15 @@ Run `orgo-mcp` without `ORGO_TENANT_HOST` and it serves every signed-in profile:
 
 ## Tools exposed
 
-14 tools across discovery, invocation, the website builder, and auth helpers.
+35 tools across discovery, invocation, the website builder, newsletters, and auth helpers.
 
 ### Discovery (use these first)
 
 | Tool | Purpose |
 |---|---|
-| `list_resources` | List all 141 resource families (User, Event, Contact, Website, …) with descriptions. |
+| `list_resources` | List all 143 resource families (User, Event, Contact, Website, …) with descriptions. |
 | `describe_resource` | Tag description + every endpoint for one resource family. |
-| `list_endpoints` | Search the 1030-operation catalog by tag / method / free-text. |
+| `list_endpoints` | Search the 1065-operation catalog by tag / method / free-text. |
 | `describe_endpoint` | Full OpenAPI spec for one operation: parameters, body, responses, code samples. |
 | `describe_schema` | JSON schema for a model (e.g. `User-user_read`). |
 | `list_webhooks` | All 18 webhook events. |
@@ -249,6 +249,26 @@ menu CRUD sit under `WebsitePage`, `WebsiteArticle` and `WebsiteMenuItem`). Two 
 - **A scoped Api-Token cannot reach any of it.** The builder is out of scope for scoped tokens by
   design. Use OAuth, a JWT, or a full-access Api-Token, in each case for a tenant admin.
 
+### Newsletters
+
+An email in Orgo's own editor is a design: sections of blocks (heading, text, image, button, event, news, poll and more) that Orgo draws into HTML.
+
+| Tool | Purpose |
+|---|---|
+| `newsletter_guide` | The writing playbook, the design format and the block list; `blocks` returns the fields of the ones you will use. Read it before composing. |
+| `newsletter_overview` | Latest newsletters, templates, saved sections, sender addresses and the chapters this account may send to. |
+| `newsletter_read` | One newsletter, template or section: its design, and the `contentVersion` a save must name. |
+| `newsletter_save` | Create or change one. Answers with the values the email ignored and what inboxes hold against it. |
+| `newsletter_check` | The same check without saving; `full: true` adds the spam score and broken links, where the server has the mail checker. |
+| `newsletter_find_photos`, `newsletter_add_photo` | Pictures the organisation has (earlier emails, website, event covers, Files), and video covers. |
+| `newsletter_history` | Earlier versions, and putting one back. |
+| `newsletter_send_test` | Emails the signed-in account only. |
+| `newsletter_send` | Sends or schedules. Without `confirm` it only says who would get what; the server refuses it when the audience or the content changed since. |
+| `newsletter_results` | Opens, clicks and poll answers. |
+
+- **They need an Orgo with the new email editor** (`newsletters/render-preview` and `newsletter-photos`). Newsletters made in the old editor can be listed, tested, sent and restored, not edited.
+- **The block vocabulary is bundled**, in `src/lib/newsletter-design.ts`: unlike the website's, the API does not serve it. Change it together with `NewsletterDesignRenderer.php` in orgo-platform.
+
 ### Auth helpers (interactive flows)
 
 | Tool | Purpose |
@@ -267,7 +287,7 @@ menu CRUD sit under `WebsitePage`, `WebsiteArticle` and `WebsiteMenuItem`). Two 
 
 ```
 orgo://docs/overview                            ← API overview (info.md)
-orgo://docs/tags                                ← Catalog of all 141 resource families
+orgo://docs/tags                                ← Catalog of all 143 resource families
 orgo://docs/webhooks                            ← Webhook event catalog
 orgo://docs/concepts/authentication             ← 5 auth methods explained
 orgo://docs/concepts/tenancy                    ← Host-header tenant resolution
@@ -298,12 +318,13 @@ are generated from the running code, and a bundled copy would go stale silently.
 
 ## Prompts exposed
 
-6 reusable prompts surfaced in the slash-command menu:
+7 reusable prompts surfaced in the slash-command menu:
 
 - `onboard-member` — full adhesion (membership application) flow
 - `sell-event-tickets` — create ticketed event + Stripe checkout
 - `migrate-website` — move a site in from WordPress, Squarespace, Wix, WildApricot, Hivebrite or NationBuilder
 - `write-website-page` — compose one page or article on the tenant's public site
+- `write-newsletter` — compose an email, check it and offer a test send
 - `find-endpoint` — given a goal in plain language, locate the right operation(s)
 - `sync-crm` — design a one-way or two-way sync with an external CRM
 
@@ -403,7 +424,8 @@ orgo-mcp/
     │   ├── shared.ts
     │   ├── discovery.ts       # list_endpoints, describe_endpoint, list_resources, …
     │   ├── invoke.ts          # call_endpoint
-    │   ├── website.ts         # website_guide
+    │   ├── website.ts         # website_*
+    │   ├── newsletter.ts      # newsletter_*
     │   └── auth.ts            # whoami, login, request_otp, verify_otp, refresh_token
     ├── resources/
     │   └── docs.ts            # concepts + recipes + catalogs

@@ -15,10 +15,8 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { OrgoClient, OrgoResponse } from '../lib/client.js';
 import type { Workspaces } from '../lib/workspaces.js';
 import { textResult } from './shared.js';
-import { DATA_NOTICE } from './invoke.js';
+import { compact, dataText, fetchImage, JSON_ACCEPT, list } from './answers.js';
 import { inWorkspace, workspaceArg } from './workspace-args.js';
-
-const JSON_ACCEPT = 'application/json';
 
 export function registerWebsiteTools(server: McpServer, workspaces: Workspaces) {
   const ws = workspaceArg(workspaces);
@@ -383,59 +381,6 @@ async function schemaPart(client: OrgoClient, query: Record<string, string>, hea
   return res.ok
     ? `\n\n---\n\n# ${heading}\n\n\`\`\`json\n${JSON.stringify(res.body)}\n\`\`\``
     : `\n\n---\n\n${heading} could not be read: ${explainFailure(res)}`;
-}
-
-/** Compact JSON: these answers are read by a model, and indentation doubles their size. */
-function compact(payload: unknown): CallToolResult {
-  return { content: [dataText(payload)] };
-}
-
-/** Page text, article bodies and photo descriptions were written by other people: the same notice call_endpoint puts beside its data. */
-function dataText(data: unknown): { type: 'text'; text: string } {
-  return { type: 'text', text: JSON.stringify({ notice: DATA_NOTICE, data }) };
-}
-
-function list(body: unknown): any[] {
-  if (Array.isArray(body)) return body;
-  const b = body as Record<string, unknown> | null;
-  return (b?.['hydra:member'] ?? b?.member ?? []) as any[];
-}
-
-// The site's own media bucket (S3_URL in every Orgo environment) and Unsplash's previews. The URLs come from
-// API answers, which carry text other people wrote, so any other host is skipped: the MCP box must not become a fetcher.
-const IMAGE_HOSTS = new Set(['orgostatic.s3.eu-central-1.amazonaws.com', 'images.unsplash.com']);
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-
-async function fetchImage(url: string): Promise<{ data: string; mimeType: string } | null> {
-  let target: URL;
-  try {
-    target = new URL(url);
-  } catch {
-    return null;
-  }
-  if (target.protocol !== 'https:' || target.port !== '' || !IMAGE_HOSTS.has(target.hostname)) return null;
-  try {
-    // A redirect could leave the allowed hosts, so it is not followed.
-    const res = await fetch(target, { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
-    const mimeType = (res.headers.get('content-type') ?? '').split(';')[0].trim();
-    if (res.status !== 200 || !mimeType.startsWith('image/') || !res.body) return null;
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_IMAGE_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-    return { data: Buffer.concat(chunks).toString('base64'), mimeType };
-  } catch {
-    return null;
-  }
 }
 
 function explainFailure(res: OrgoResponse): string {

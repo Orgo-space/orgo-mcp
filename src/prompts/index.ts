@@ -133,6 +133,33 @@ export function registerPrompts(server: McpServer) {
   );
 
   server.registerPrompt(
+    'write-newsletter',
+    {
+      title: 'Write a newsletter',
+      description: "Compose an email in Orgo's editor, check it and send a test. Nothing goes to members.",
+      argsSchema: {
+        brief: z.string().describe('What the email should say and what readers should do.'),
+        audience: z.string().optional().describe('Who it is for, e.g. "all members" or "the volunteers list".'),
+      },
+    },
+    ({ brief, audience }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text:
+              `Write a newsletter in Orgo${audience ? ` for ${audience}` : ''}.\n\nBrief: ${brief}\n\n` +
+              `Call \`newsletter_guide\` and \`newsletter_overview\` first, and read a recent email so this one keeps our voice and look. ` +
+              `Use only facts I gave you or that are in Orgo, and ask me for what is missing. Save it as a draft with \`newsletter_save\`, ` +
+              `fix every warning and issue, then offer to send me a test. Sending it to anyone else is a separate step and my decision.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
     'find-endpoint',
     {
       title: 'Find the right endpoint for a goal',

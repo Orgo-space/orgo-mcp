@@ -4610,6 +4610,16 @@
     "deprecated": false
   },
   {
+    "operationId": "newsletter_polls",
+    "method": "GET",
+    "path": "/api/v1/newsletters/{uuid}/polls",
+    "tag": "Newsletter",
+    "summary": "Poll answers of a newsletter",
+    "description": "Returns {\"polls\": [{id, question, options: [{id, label, count}], total}]}, one entry per Poll block in the design, counting each recipient's latest answer.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
     "operationId": "newsletter_publish_go",
     "method": "PATCH",
     "path": "/api/v1/newsletters/{uuid}/publish-go",
@@ -4625,7 +4635,7 @@
     "path": "/api/v1/newsletters/{uuid}/schedule",
     "tag": "Newsletter",
     "summary": "Reschedule or unschedule a scheduled newsletter",
-    "description": "Only while the newsletter is Scheduled. `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) moves it; `scheduledAt: null` cancels the schedule and returns it to Draft.",
+    "description": "Only while the newsletter is Scheduled. `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) moves it; `scheduledAt: null` cancels the schedule and returns it to Draft. `expectedContentVersion` works as on send.",
     "hasBody": true,
     "deprecated": false
   },
@@ -4635,7 +4645,7 @@
     "path": "/api/v1/newsletters/{uuid}/send",
     "tag": "Newsletter",
     "summary": "Send or schedule a newsletter",
-    "description": "`{\"is_preview\": true}` sends a test to the caller only: do that first and let the person check it. Sending cannot be undone: `{\"expectedRecipients\": N}` sends now, where N is the recipient count you showed the person (GET the newsletter for `recipients`) and they agreed to; when the audience has changed since, the answer is 409 with the current count, to show them before trying again. With `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) and `expectedRecipients` it schedules instead; `timezone` is the IANA zone it was picked in (default: the tenant's). 400 once the newsletter…",
+    "description": "`{\"is_preview\": true}` sends a test to the caller only: do that first and let the person check it. Sending cannot be undone: `{\"expectedRecipients\": N}` sends now, where N is the recipient count you showed the person (GET the newsletter for `recipients`) and they agreed to; when the audience has changed since, the answer is 409 with the current count, to show them before trying again. `expectedContentVersion` (the `contentVersion` the person looked at) refuses with 409 when the content changed since. With `scheduledAt` (UTC, at least 2 minutes ahead, on :00/:15/:30/:45) and `expectedRecipient…",
     "hasBody": true,
     "deprecated": false
   },
@@ -4657,6 +4667,36 @@
     "summary": "Updates the Newsletter resource.",
     "description": "Updates the Newsletter resource.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_versions",
+    "method": "GET",
+    "path": "/api/v1/newsletters/{uuid}/versions",
+    "tag": "Newsletter",
+    "summary": "List the earlier versions of a newsletter",
+    "description": "Newest first, at most the latest 50 and the one that was sent: id, when, who wrote it and why it was kept. The first is the stored content.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_version",
+    "method": "GET",
+    "path": "/api/v1/newsletters/{uuid}/versions/{version}",
+    "tag": "Newsletter",
+    "summary": "Get the HTML of one version of a newsletter",
+    "description": "Get the HTML of one version of a newsletter",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_version_restore",
+    "method": "POST",
+    "path": "/api/v1/newsletters/{uuid}/versions/{version}/restore",
+    "tag": "Newsletter",
+    "summary": "Put an earlier version of a newsletter back",
+    "description": "Replaces the content with that version's. What it replaces stays in the list, so a restore can be undone.",
+    "hasBody": false,
     "deprecated": false
   },
   {
@@ -4717,6 +4757,36 @@
     "summary": "Updates the NewsletterTemplate resource.",
     "description": "Updates the NewsletterTemplate resource.",
     "hasBody": true,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_template_versions",
+    "method": "GET",
+    "path": "/api/v1/newsletter_templates/{id}/versions",
+    "tag": "NewsletterTemplate",
+    "summary": "List the earlier versions of a newsletter template",
+    "description": "Newest first, at most the latest 50 and the one that was sent: id, when, who wrote it and why it was kept. The first is the stored content.",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_template_version",
+    "method": "GET",
+    "path": "/api/v1/newsletter_templates/{id}/versions/{version}",
+    "tag": "NewsletterTemplate",
+    "summary": "Get the HTML of one version of a newsletter template",
+    "description": "Get the HTML of one version of a newsletter template",
+    "hasBody": false,
+    "deprecated": false
+  },
+  {
+    "operationId": "newsletter_template_version_restore",
+    "method": "POST",
+    "path": "/api/v1/newsletter_templates/{id}/versions/{version}/restore",
+    "tag": "NewsletterTemplate",
+    "summary": "Put an earlier version of a newsletter template back",
+    "description": "Replaces the content with that version's. What it replaces stays in the list, so a restore can be undone.",
+    "hasBody": false,
     "deprecated": false
   },
   {
