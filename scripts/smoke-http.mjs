@@ -5,7 +5,7 @@
  * What this exercises (no real Orgo backend, no real OAuth token):
  *   1. Bearer extraction from Authorization header → /api/v1/oauth/userinfo validation
  *   2. Session creation pinned to (sub, tenant)
- *   3. tools/list returns 24 tools
+ *   3. tools/list returns 35 tools
  *   4. tools/call whoami → downstream API call carries the EXACT same bearer
  *   5. Reuse on same session = OK
  *   6. Hijack: same session id, different bearer (different sub) → 403
@@ -158,13 +158,14 @@ async function runChecks() {
     `saw ${userinfoCall?.authorization}`,
   );
 
-  console.log('\nCheck 3: tools/list returns 24 tools');
+  console.log('\nCheck 3: tools/list returns 35 tools');
   const r3 = await fetchMcp(sessionId, REAL_TOKEN, { id: 2, method: 'tools/list' });
-  assert('3a. 24 tools advertised', r3.result?.tools?.length === 24, `got ${r3.result?.tools?.length}`);
+  assert('3a. 35 tools advertised', r3.result?.tools?.length === 35, `got ${r3.result?.tools?.length}`);
   const names = (r3.result?.tools ?? []).map((t) => t.name);
   assert('3b. includes whoami', names.includes('whoami'));
   assert('3c. includes call_endpoint', names.includes('call_endpoint'));
   assert('3d. includes website_guide', names.includes('website_guide'));
+  assert('3e. includes newsletter_guide', names.includes('newsletter_guide'));
 
   console.log('\nCheck 4: tools/call whoami — bearer flows through to API call');
   const apiBefore = mockLog.filter((l) => l.url === '/api/v1/me').length;
@@ -192,7 +193,7 @@ async function runChecks() {
 
   console.log('\nCheck 6: reuse on same session with original bearer still works');
   const r6 = await fetchMcp(sessionId, REAL_TOKEN, { id: 5, method: 'tools/list' });
-  assert('6a. still returns tools', r6.result?.tools?.length === 24);
+  assert('6a. still returns tools', r6.result?.tools?.length === 35);
 
   // Sessions live in memory, so every deploy forgets them. The spec (Streamable
   // HTTP, session management) says an unknown session id gets 404, which is the
