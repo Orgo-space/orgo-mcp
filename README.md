@@ -260,7 +260,7 @@ An email in Orgo's own editor is a design: sections of blocks (heading, text, im
 | `newsletter_read` | One newsletter, template, section or palette: its design, and the `contentVersion` a save must name. |
 | `newsletter_save` | Create or change one. Answers with the values the email ignored and what inboxes hold against it. |
 | `newsletter_check` | The same check without saving; `full: true` adds the spam score and broken links, where the server has the mail checker. |
-| `newsletter_find_photos`, `newsletter_add_photo` | Pictures the organisation has (earlier emails, website, event covers, Files), and video covers. |
+| `newsletter_find_photos`, `newsletter_add_photo` | Pictures the organisation has (earlier emails, website, event covers, Files), video covers, crops, and pictures from a web address. |
 | `newsletter_history` | Earlier versions, and putting one back. |
 | `newsletter_send_test` | Emails the signed-in account only. |
 | `newsletter_send` | Sends or schedules. Without `confirm` it only says who would get what; the server refuses it when the audience or the content changed since. |

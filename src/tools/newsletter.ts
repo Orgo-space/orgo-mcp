@@ -297,22 +297,33 @@ export function registerNewsletterTools(server: McpServer, workspaces: Workspace
       title: 'Bring a picture into a newsletter',
       description:
         'Makes the copy of a picture that every inbox can show and answers with its src, width and height: put them in a block as src (cover on a video), sourceWidth and sourceHeight. ' +
-        'Give source and id from newsletter_find_photos, or video: the address of a YouTube or Vimeo video, for its cover. ' +
-        'The copy is public. The answer shows the picture, so you can judge it and write its alt. A picture from elsewhere is uploaded by the person in Orgo.',
+        'Give one of: source and id from newsletter_find_photos; video, the address of a YouTube or Vimeo video, for its cover; or crop, for a part of a picture already in the email, ' +
+        'or a whole picture from the web that the organisation may use. ' +
+        'The copy is public. The answer shows the picture, so you can judge it and write its alt. A picture on their computer is uploaded by the person in Orgo.',
       inputSchema: {
         source: z.enum(['newsletter', 'website', 'event', 'file']).optional(),
         id: z.number().int().optional(),
-        alt: z.string().max(255).optional().describe('What the picture shows; kept with it for next time.'),
-        shape: z.enum(['original', 'wide', 'landscape', 'square']).optional().describe('Cut it to 2:1, 3:2 or 1:1.'),
+        alt: z.string().max(255).optional().describe('With source and id: what the picture shows, kept with it for next time.'),
+        shape: z.enum(['original', 'wide', 'landscape', 'square']).optional().describe('With source and id: cut it to 2:1, 3:2 or 1:1.'),
         video: z.string().url().optional(),
+        crop: z
+          .object({
+            src: z.string().url().describe('The https address of the picture.'),
+            x: z.number().min(0).max(1).default(0),
+            y: z.number().min(0).max(1).default(0),
+            width: z.number().gt(0).max(1).default(1),
+            height: z.number().gt(0).max(1).default(1),
+          })
+          .optional()
+          .describe('The part to keep, as fractions of the picture from its top left corner; the whole picture when only src is given.'),
         ...ws,
       },
     },
-    async ({ source, id, alt, shape, video, workspace }) =>
+    async ({ source, id, alt, shape, video, crop, workspace }) =>
       inWorkspace(workspaces, workspace, true, async ({ client }) => {
         const isPick = source !== undefined && id !== undefined;
-        if (isPick === (video !== undefined)) return textResult('Give either source and id, or video.', true);
-        const body = video !== undefined ? { video } : { source, id, ...(alt ? { alt } : {}), ...(shape ? { shape } : {}) };
+        if ([isPick, video !== undefined, crop !== undefined].filter(Boolean).length !== 1) return textResult('Give exactly one of: source and id, video, or crop.', true);
+        const body = video !== undefined ? { video } : crop !== undefined ? { crop } : { source, id, ...(alt ? { alt } : {}), ...(shape ? { shape } : {}) };
         const res = await client.call({ method: 'POST', path: '/api/v1/newsletter-photos', body, accept: JSON_ACCEPT, contentType: JSON_ACCEPT });
         if (!res.ok) return textResult(explainFailure(res), true);
         const { src, width, height, alt: kept } = res.body as { src: string; width: number; height: number; alt: string | null };

@@ -31,7 +31,7 @@ The person expects an email that reads like the organisation talking, looks righ
 - Colours are #rrggbb. Links are https, mailto, tel or sms, or a link tag. Pictures are https and come from newsletter_add_photo.
 - **Set the look once, in settings**, and leave the colours off the blocks: buttons take brandColor, dividers and callouts accentColor, headings headingFont. Start from the organisation's recent emails, or merge a theme below into settings and put their own colour in brandColor and linkColor. To change the look of an email that exists, change its settings and drop the block colours that repeated the old look; keep the ones chosen on purpose.
 - To use a saved palette from newsletter_overview, copy its four colours into settings and leave brandColor and accentColor empty.
-- To start from a template (Orgo shares ready-made ones, sharedByOrgo), read it, replace every sample word, and save it as a new newsletter.
+- To start from a template (Orgo shares ready-made ones, sharedByOrgo: monthly news, event invitation, fundraising appeal, membership renewal, survey and more), read it, replace every sample word, and save it as a new newsletter.
 - Ids are given on the first save. When changing an email, send the whole design with the ids it had: live editing, history and poll answers go by them.
 
 ## Words for each reader

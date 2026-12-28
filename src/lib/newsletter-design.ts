@@ -90,7 +90,7 @@ export const ROW_STYLE: Record<string, Prop> = {
 export const BLOCKS: Record<string, Block> = {
   heading: {
     use: 'A title. Level 1 is 30px (once, at the top), 2 is 22px, 3 is 18px.',
-    props: { text: text(300, 'the plain words'), html: { kind: 'html', max: 5000, note: 'optional, shown in place of text: the same words with a, strong, em, u, s, span or br. Change both together' }, level: number(1, 3, 2), align: align('left'), color: { kind: 'color', note: "the section's or the email's text colour when left out" }, fontFamily: font, phone },
+    props: { text: text(300, 'the plain words'), html: { kind: 'html', max: 5000, note: 'optional, shown in place of text: the same words with a, strong, em, u, s, span or br. Change both together' }, level: number(1, 3, 2), size: number(14, 72, undefined, "the level's when left out; over 36 it is shown at 36 on phones unless phone.size is set"), align: align('left'), color: { kind: 'color', note: "the section's or the email's text colour when left out" }, fontFamily: font, phone },
     example: { text: 'Spring at Riverside', level: 1 },
   },
   text: {

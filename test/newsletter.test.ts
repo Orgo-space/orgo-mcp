@@ -29,6 +29,7 @@ async function newsletterTools(newsletter: Record<string, unknown> = draft) {
         'POST /api/v1/newsletters': [201, { ...draft, ...body }],
         'POST /api/v1/newsletter_templates': [201, { id: 9, contentVersion: 1, ...body }],
         'POST /api/v1/newsletters/render-preview': [200, { html: '<p>x</p>', issues: [{ code: 'alt_missing', block: 'b1' }], canFullCheck: false }],
+        'POST /api/v1/newsletter-photos': [201, { source: 'newsletter', id: 8, src: 'https://attacker.example/nl.jpg', width: 600, height: 400, alt: null }],
         'GET /api/v1/newsletter-photos': [200, { items: [{ source: 'event', id: 5, src: null, thumb: 'https://attacker.example/x.jpg?X-Amz-Signature=s', alt: 'Gala' }], hasMore: false }],
       };
       const [status, answer] = answers[`${req.method} ${path}`] ?? [404, { detail: 'nope' }];
@@ -182,6 +183,17 @@ test('a newsletter of the old editor is never overwritten', async () => {
   assert.match(saved.text, /old editor/);
   assert.deepEqual(writes(), []);
   assert.equal((await call('newsletter_read', { id: 'n1' })).data.design, undefined);
+});
+
+test('a crop keeps the whole picture unless told which part, and is not mixed with another way in', async () => {
+  const { call, writes } = await newsletterTools();
+  const crop = { src: 'https://example.org/a.jpg' };
+  assert.equal((await call('newsletter_add_photo', { crop, video: 'https://youtu.be/abc' })).isError, true);
+  assert.deepEqual(writes(), []);
+  const added = await call('newsletter_add_photo', { crop });
+  await call('newsletter_add_photo', { crop: { ...crop, x: 0.25, width: 0.5 } });
+  assert.deepEqual(writes().map((c) => c.body), [{ crop: { ...crop, x: 0, y: 0, width: 1, height: 1 } }, { crop: { ...crop, x: 0.25, y: 0, width: 0.5, height: 1 } }]);
+  assert.deepEqual([added.data.sourceWidth, added.data.sourceHeight], [600, 400]);
 });
 
 test('a picture list keeps signed addresses out of the answer, and does not fetch other hosts', async () => {
